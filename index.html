@@ -1,0 +1,4524 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eli's Learning — Music School Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #111118;
+      --bg-tertiary: #1a1a24;
+      --accent-blue: #2563eb;
+      --accent-blue-light: #3b82f6;
+      --accent-blue-glow: rgba(37, 99, 235, 0.3);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-color: rgba(255, 255, 255, 0.07);
+      --border-hover: rgba(255, 255, 255, 0.15);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --sidebar-width: 260px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .text-muted {
+      color: var(--text-secondary);
+    }
+
+    .text-success {
+      color: var(--success);
+    }
+
+    .text-warning {
+      color: var(--warning);
+    }
+
+    .text-danger {
+      color: var(--danger);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-blue-light);
+      box-shadow: 0 0 20px var(--accent-blue-glow);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-secondary);
+      border-color: var(--border-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      opacity: 0.9;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Forms */
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      transition: border-color 0.2s ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .stat-change {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 14px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-blue {
+      background: rgba(37, 99, 235, 0.15);
+      color: var(--accent-blue-light);
+    }
+
+    .badge-green {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+    }
+
+    .badge-yellow {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+    }
+
+    .badge-red {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+    }
+
+    .badge-gray {
+      background: rgba(100, 116, 139, 0.15);
+      color: var(--text-secondary);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      padding: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      animation: slideIn 0.3s ease;
+      max-width: 350px;
+    }
+
+    .toast-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .toast-error {
+      background: var(--danger);
+      color: white;
+    }
+
+    .toast-warning {
+      background: var(--warning);
+      color: black;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Spinner */
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border-color);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(10, 10, 15, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+    }
+
+    /* Auth */
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .auth-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .auth-subtitle {
+      color: var(--text-secondary);
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sidebar-logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sidebar-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 4px;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: rgba(37, 99, 235, 0.15);
+      color: var(--accent-blue-light);
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .main-content {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      padding: 32px;
+      max-width: calc(100vw - var(--sidebar-width));
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      color: var(--text-secondary);
+    }
+
+    /* Report Preview */
+    .report-preview {
+      background: white;
+      color: #1a1a1a;
+      padding: 40px;
+      border-radius: var(--radius-md);
+      font-family: Georgia, serif;
+      line-height: 1.8;
+    }
+
+    .report-preview h3 {
+      font-size: 20px;
+      margin-bottom: 16px;
+      text-align: center;
+      color: #1a1a1a;
+    }
+
+    .report-preview p {
+      margin-bottom: 16px;
+      text-align: justify;
+    }
+
+    .report-preview .signature {
+      margin-top: 40px;
+      text-align: right;
+      font-style: italic;
+    }
+
+    /* Inventory Dashboard */
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .inventory-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .inventory-card.low-stock {
+      border-color: var(--danger);
+    }
+
+    .inventory-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .inventory-card-title {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .inventory-card-grade {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .inventory-card-stock {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .inventory-card-stock-value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .inventory-card-issued {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .inventory-card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Observation Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border-color);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      border: 2px solid var(--bg-primary);
+    }
+
+    .timeline-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .timeline-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .timeline-content {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .timeline-category {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--bg-tertiary);
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0;
+    }
+
+    .tab {
+      padding: 12px 20px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.15s ease;
+    }
+
+    .tab:hover {
+      color: var(--text-primary);
+    }
+
+    .tab.active {
+      color: var(--accent-blue-light);
+      border-bottom-color: var(--accent-blue);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        z-index: 1000;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 16px;
+        max-width: 100vw;
+      }
+
+      .mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px;
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-color);
+      }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-header {
+        display: none;
+      }
+    }
+
+    /* Live Tracker */
+    .live-tracker {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .live-tracker { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .live-tracker { grid-template-columns: 1fr; }
+    }
+
+    .tracker-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tracker-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-blue-light));
+    }
+
+    .tracker-card.live::before {
+      background: linear-gradient(90deg, var(--success), #4ade80);
+    }
+
+    .tracker-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse-live 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-live {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    .live-time {
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .live-date {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .next-lesson-info {
+      margin-top: 12px;
+    }
+
+    .next-lesson-name {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .next-lesson-details {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .next-lesson-countdown {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      background: rgba(37, 99, 235, 0.15);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent-blue-light);
+    }
+
+    .next-lesson-countdown.starts-soon {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+    }
+
+    .current-lesson-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .current-lesson-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: rgba(34, 197, 94, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .current-lesson-text {
+      flex: 1;
+    }
+
+    .current-lesson-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--success);
+      margin-bottom: 4px;
+    }
+
+    .current-lesson-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .current-lesson-time {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Schedule Timeline */
+    .schedule-timeline {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .schedule-timeline-header {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timeline-list {
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .timeline-list::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border-color);
+    }
+
+    .timeline-lesson {
+      position: relative;
+      padding: 10px 0 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timeline-lesson::before {
+      content: '';
+      position: absolute;
+      left: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-color);
+      border: 2px solid var(--bg-secondary);
+    }
+
+    .timeline-lesson.active::before {
+      background: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    .timeline-lesson.past {
+      opacity: 0.4;
+    }
+
+    .timeline-lesson.active {
+      background: rgba(37, 99, 235, 0.08);
+      border-radius: var(--radius-sm);
+      margin-left: -8px;
+      padding-left: 28px;
+    }
+
+    .lesson-time {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 60px;
+    }
+
+    .lesson-name {
+      font-size: 14px;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .lesson-room {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-tertiary);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .lesson-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      animation: pulse-live 2s ease-in-out infinite;
+    }
+
+    /* Activity Feed */
+    .activity-feed {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .activity-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .activity-icon.student { background: rgba(37, 99, 235, 0.15); }
+    .activity-icon.book { background: rgba(245, 158, 11, 0.15); }
+    .activity-icon.report { background: rgba(34, 197, 94, 0.15); }
+    .activity-icon.observation { background: rgba(139, 92, 246, 0.15); }
+
+    .activity-text {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .activity-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* CSV Import */
+    .csv-import-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* PDF Preview */
+    .pdf-preview-container {
+      max-height: 400px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      margin-top: 16px;
+    }
+
+    .pdf-preview-iframe {
+      width: 100%;
+      height: 400px;
+      border: none;
+    }
+
+    /* Schedule Manage Modal */
+    .schedule-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    .schedule-list-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .schedule-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .schedule-day-0 { background: #ef4444; }
+    .schedule-day-1 { background: #f59e0b; }
+    .schedule-day-2 { background: #22c55e; }
+    .schedule-day-3 { background: #3b82f6; }
+    .schedule-day-4 { background: #8b5cf6; }
+    .schedule-day-5 { background: #ec4899; }
+    .schedule-day-6 { background: #06b6d4; }
+
+    .day-name { font-weight: 600; margin-bottom: 2px; }
+    .day-time { font-size: 12px; color: var(--text-secondary); }
+
+  </style>
+</head>
+
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loading-spinner"></div>
+  </div>
+
+  <!-- Auth Screen -->
+  <div id="auth-screen" class="auth-container">
+    <div class="auth-box">
+      <div class="auth-title">Eli's Learning</div>
+      <div class="auth-subtitle">Music School Management</div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Your password" required>
+        </div>
+        <div class="form-group">
+          <label for="login-name" id="login-name-label" class="hidden">Full Name</label>
+          <input type="text" id="login-name" class="hidden" placeholder="Your full name">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="auth-submit-btn">Sign In</button>
+      </form>
+      <div style="text-align: center; margin-top: 16px;">
+        <a href="#" id="auth-toggle" style="color: var(--accent-blue-light); font-size: 14px; cursor: pointer;">Don't
+          have an account? Sign up</a>
+      </div>
+      <div id="auth-error" class="text-danger" style="margin-top: 16px; text-align: center; font-size: 14px;"></div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app-layout" class="layout hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">Eli's Learning</div>
+        <div class="sidebar-subtitle">Music School</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+          </svg>
+          <span>Dashboard</span>
+        </div>
+        <div class="nav-item" data-page="students">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Students</span>
+        </div>
+        <div class="nav-item" data-page="inventory">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span>Book Inventory</span>
+        </div>
+        <div class="nav-item" data-page="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+          <span>Reports</span>
+        </div>
+        <div class="nav-item" data-page="observations">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Observations</span>
+        </div>
+        <div class="nav-item" data-page="attendance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Attendance</span>
+        </div>
+        <div class="nav-item" data-page="schedule">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span>Schedule</span>
+        </div>
+        <div class="nav-item" data-page="dropout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>Early Warning</span>
+        </div>
+        <div class="nav-item" data-page="makeup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="8.5" cy="7" r="4" />
+            <line x1="20" y1="8" x2="20" y2="14" />
+            <line x1="23" y1="11" x2="17" y2="11" />
+          </svg>
+          <span>Make-Up Classes</span>
+        </div>
+        <div class="nav-item" data-page="waitinglist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <line x1="3" y1="6" x2="3.01" y2="6" />
+            <line x1="3" y1="12" x2="3.01" y2="12" />
+            <line x1="3" y1="18" x2="3.01" y2="18" />
+          </svg>
+          <span>Waiting List</span>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="user-info" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;"></div>
+        <button id="logout-btn" class="btn btn-secondary" style="width: 100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+      <div class="sidebar-logo">Eli's Learning</div>
+      <button id="mobile-menu-btn" class="btn btn-secondary btn-sm">Menu</button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Dashboard Page -->
+      <div id="page-dashboard" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Overview of your music school</p>
+        </div>
+
+        <!-- Live Tracker Section -->
+        <div class="live-tracker">
+          <!-- Live Clock -->
+          <div class="tracker-card">
+            <div class="tracker-label">
+              <div class="live-dot"></div>
+              Live Clock
+            </div>
+            <div class="live-time" id="dashboard-live-time">--:--:--</div>
+            <div class="live-date" id="dashboard-live-date">Loading...</div>
+            <div id="next-lesson-card" class="next-lesson-info">
+              <div class="next-lesson-name" id="next-lesson-name">No upcoming lessons</div>
+              <div class="next-lesson-details" id="next-lesson-details"></div>
+              <div class="next-lesson-countdown" id="next-lesson-countdown">Starts in —</div>
+            </div>
+          </div>
+
+          <!-- Current Lesson -->
+          <div class="tracker-card live" id="current-lesson-card" style="display:none;">
+            <div class="tracker-label">
+              <div class="live-dot"></div>
+              Happening Now
+            </div>
+            <div class="current-lesson-card">
+              <div class="current-lesson-icon">🎵</div>
+              <div class="current-lesson-text">
+                <div class="current-lesson-label">IN SESSION</div>
+                <div class="current-lesson-name" id="current-lesson-name">—</div>
+                <div class="current-lesson-time" id="current-lesson-time">—</div>
+              </div>
+            </div>
+            <div id="current-lesson-indicator" class="lesson-pulse" style="position:absolute;top:20px;right:20px;"></div>
+          </div>
+
+          <!-- Today's Schedule -->
+          <div class="tracker-card">
+            <div class="tracker-label">Today's Schedule</div>
+            <div class="schedule-timeline">
+              <div class="timeline-list" id="schedule-timeline-list">
+                <p class="text-muted" style="padding: 12px 0; font-size: 13px;">Loading schedule...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="dashboard-stats"></div>
+
+        <!-- Activity Feed -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-header">
+            <h3 class="card-title">Activity Feed</h3>
+          </div>
+          <div class="activity-feed" id="activity-feed-list">
+            <p class="text-muted" style="padding: 12px 0; text-align: center;">No recent activity</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Students Page -->
+      <div id="page-students" class="page hidden">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <h1 class="page-title">Students</h1>
+            <p class="page-subtitle">Manage your student roster</p>
+          </div>
+          <button id="add-student-btn" class="btn btn-primary">+ Add Student</button>
+          <button id="import-csv-btn" class="btn btn-secondary csv-import-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            Import CSV
+          </button>
+        </div>
+        <div class="card">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Grade</th>
+                  <th>Instrument</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory Page -->
+      <div id="page-inventory" class="page hidden">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <h1 class="page-title">Book Inventory</h1>
+            <p class="page-subtitle">Track books and stock levels</p>
+          </div>
+          <button id="add-book-btn" class="btn btn-primary">+ Add Book</button>
+        </div>
+        <div id="low-stock-alerts"></div>
+        <div class="inventory-grid" id="inventory-grid"></div>
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-header">
+            <h3 class="card-title">Issuance Log</h3>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Book</th>
+                  <th>Student</th>
+                  <th>Date Issued</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="issuance-log-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reports Page -->
+      <div id="page-reports" class="page hidden">
+        <div class="page-header">
+          <h1 class="page-title">Progress Reports</h1>
+          <p class="page-subtitle">Generate AI-powered music progress reports</p>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom: 20px;">Generate New Report</h3>
+            <div class="form-group">
+              <label for="report-student">Select Student</label>
+              <select id="report-student">
+                <option value="">Choose a student...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="report-tone">Report Tone</label>
+              <select id="report-tone">
+                <option value="good">Good — Positive and encouraging</option>
+                <option value="average">Average — Balanced feedback</option>
+                <option value="needs_improvement">Needs Improvement — Constructive concern</option>
+              </select>
+            </div>
+            <button id="generate-report-btn" class="btn btn-primary" style="width: 100%;">Generate Report</button>
+            <div id="report-generating" class="hidden" style="text-align: center; padding: 20px;">
+              <div class="loading-spinner" style="margin: 0 auto 12px;"></div>
+              <p class="text-muted">Generating report...</p>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom: 20px;">Report Preview</h3>
+            <div id="report-preview" class="report-preview hidden"></div>
+            <div id="report-placeholder" class="empty-state">
+              <p>Generate a report to see preview</p>
+            </div>
+            <div id="report-actions" class="hidden" style="margin-top: 20px; display: flex; gap: 12px;">
+              <button id="save-report-btn" class="btn btn-success">Save Report</button>
+              <button id="copy-report-btn" class="btn btn-secondary">Copy to Clipboard</button>
+              <button id="print-report-btn" class="btn btn-secondary">Print</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-header">
+            <h3 class="card-title">Saved Reports</h3>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Student</th>
+                  <th>Tone</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="saved-reports-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Observations Page -->
+      <div id="page-observations" class="page hidden">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <h1 class="page-title">Observations</h1>
+            <p class="page-subtitle">Session notes and student observations</p>
+          </div>
+          <button id="add-observation-btn" class="btn btn-primary">+ Add Observation</button>
+        </div>
+        <div class="tabs">
+          <div class="tab active" data-tab="timeline">Timeline View</div>
+          <div class="tab" data-tab="list">List View</div>
+        </div>
+        <div id="observations-timeline" class="card">
+          <div class="timeline" id="observations-timeline-content"></div>
+        </div>
+        <div id="observations-list" class="card hidden">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Student</th>
+                  <th>Category</th>
+                  <th>Title</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="observations-list-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance Page -->
+      <div id="page-attendance" class="page hidden">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <h1 class="page-title">Attendance</h1>
+            <p class="page-subtitle">Track student attendance and presence</p>
+          </div>
+          <button id="add-attendance-btn" class="btn btn-primary">+ Mark Attendance</button>
+        </div>
+        <div style="margin-bottom: 20px;">
+          <label for="attendance-teacher-filter" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; display: block;">Filter by Teacher</label>
+          <select id="attendance-teacher-filter" style="max-width: 300px;">
+            <option value="">— All Teachers —</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Attendance Records</h3>
+          </div>
+          <div id="attendance-list"></div>
+        </div>
+      </div>
+
+      <!-- Schedule Page -->
+      <div id="page-schedule" class="page hidden">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <h1 class="page-title">Class Schedule</h1>
+            <p class="page-subtitle">Manage recurring lesson times</p>
+          </div>
+          <button id="add-schedule-btn" class="btn btn-primary">+ Add Lesson Slot</button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Weekly Schedule</h3>
+          </div>
+          <div id="schedule-list"></div>
+        </div>
+      </div>
+
+      <!-- Early Warning / Dropout Risk Page -->
+      <div id="page-dropout" class="page hidden">
+        <div class="page-header">
+          <h1 class="page-title">Early Warning System</h1>
+          <p class="page-subtitle">Identify students at risk of dropping out</p>
+        </div>
+        <div class="stats-grid" id="dropout-stats-grid" style="margin-bottom: 24px;"></div>
+        <div style="margin-bottom: 20px;">
+          <select id="dropout-filter" style="max-width: 200px;">
+            <option value="">All Students</option>
+            <option value="high">High Risk (Red)</option>
+            <option value="medium">Medium Risk (Yellow)</option>
+            <option value="low">Low Risk (Green)</option>
+          </select>
+        </div>
+        <div id="dropout-risk-list"></div>
+      </div>
+
+      <!-- Make-Up Classes Page -->
+      <div id="page-makeup" class="page hidden">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <h1 class="page-title">Make-Up Class Tracker</h1>
+            <p class="page-subtitle">Track owed, scheduled, and completed make-up lessons</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Make-Up Lessons</h3>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Original Absence</th>
+                  <th>Status</th>
+                  <th>Scheduled Date</th>
+                  <th>Completed Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="makeup-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trinity ROI Page -->
+      <div id="page-trinity" class="page hidden">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <h1 class="page-title">Trinity Exam ROI</h1>
+            <p class="page-subtitle">Track exam entries, pass rates, and student performance</p>
+          </div>
+          <button id="add-trinity-btn" class="btn btn-primary">+ Record Exam Result</button>
+        </div>
+        <div class="stats-grid" id="trinity-stats" style="margin-bottom: 24px;"></div>
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card-header">
+            <h3 class="card-title">Exam Results by Grade</h3>
+          </div>
+          <div id="trinity-by-grade"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">All Exam Records</h3>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Student</th>
+                  <th>Grade</th>
+                  <th>Result</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="trinity-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Waiting List Page -->
+      <div id="page-waitinglist" class="page hidden">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <h1 class="page-title">Waiting List & Leads</h1>
+            <p class="page-subtitle">Capture enquiries and convert them to students</p>
+          </div>
+          <button id="add-waitlist-btn" class="btn btn-primary">+ Add Lead</button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Enquiries & Leads</h3>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Parent</th>
+                  <th>Student</th>
+                  <th>Instrument</th>
+                  <th>Enquiry Date</th>
+                  <th>Follow-Up</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="waitlist-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modals -->
+
+  <!-- Attendance Modal -->
+  <div id="attendance-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="attendance-modal-title">Mark Attendance</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('attendance-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="attendance-id">
+        <div style="margin-bottom: 16px;">
+          <label for="attendance-teacher">Teacher *</label>
+          <select id="attendance-teacher" required></select>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label for="attendance-student">Student *</label>
+          <select id="attendance-student" required>
+            <option value="">— Select a teacher first —</option>
+          </select>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label for="attendance-date">Date *</label>
+          <input type="date" id="attendance-date" required>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label>Status *</label>
+          <div style="display: flex; gap: 12px; margin-top: 8px;">
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="radio" name="attendance-status" value="present" required> Present
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="radio" name="attendance-status" value="absent"> Absent
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="radio" name="attendance-status" value="late"> Late
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="radio" name="attendance-status" value="excused"> Excused
+            </label>
+          </div>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label for="attendance-notes">Notes</label>
+          <textarea id="attendance-notes" rows="3" placeholder="Optional notes..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('attendance-modal')">Cancel</button>
+        <button id="save-attendance-btn" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV Import Modal -->
+  <div id="csv-import-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Import Students from CSV</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('csv-import-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Upload CSV File</label>
+          <input type="file" id="csv-file-input" accept=".csv,text/csv" style="padding: 8px;">
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">
+            Format: name, email, phone, parent_name, parent_phone, grade_level, instrument<br>
+            First row should be headers. <a href="#" id="download-csv-template" style="color: var(--accent-blue-light);">Download template</a>
+          </p>
+        </div>
+        <div id="csv-preview-container" class="hidden">
+          <label style="margin-bottom: 8px;">Preview (<span id="csv-preview-count">0</span> students)</label>
+          <div class="table-container" style="max-height: 250px; overflow-y: auto;">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Grade</th><th>Instrument</th></tr></thead>
+              <tbody id="csv-preview-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="csv-error" class="text-danger" style="margin-top: 12px; font-size: 13px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('csv-import-modal')">Cancel</button>
+        <button id="confirm-csv-import-btn" class="btn btn-primary" disabled>Import 0 Students</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule Modal -->
+  <div id="schedule-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="schedule-modal-title">Add Lesson Slot</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('schedule-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="schedule-id">
+        <div class="form-group">
+          <label for="schedule-student">Student *</label>
+          <select id="schedule-student" required></select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="schedule-day">Day of Week *</label>
+            <select id="schedule-day" required>
+              <option value="0">Sunday</option>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="schedule-room">Room</label>
+            <input type="text" id="schedule-room" placeholder="e.g. Room 1">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="schedule-start">Start Time *</label>
+            <input type="time" id="schedule-start" required>
+          </div>
+          <div class="form-group">
+            <label for="schedule-end">End Time *</label>
+            <input type="time" id="schedule-end" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="schedule-status">Status</label>
+          <select id="schedule-status">
+            <option value="active">Active</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="paused">Paused</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('schedule-modal')">Cancel</button>
+        <button id="save-schedule-btn" class="btn btn-primary">Save Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Modal -->
+  <div id="student-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="student-modal-title">Add Student</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('student-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="student-id">
+        <div class="form-group">
+          <label for="student-name">Student Name *</label>
+          <input type="text" id="student-name" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="student-email">Email</label>
+            <input type="email" id="student-email">
+          </div>
+          <div class="form-group">
+            <label for="student-phone">Phone</label>
+            <input type="tel" id="student-phone">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="student-grade">Grade Level</label>
+            <select id="student-grade">
+              <option value="1">Grade 1</option>
+              <option value="2">Grade 2</option>
+              <option value="3">Grade 3</option>
+              <option value="4">Grade 4</option>
+              <option value="5">Grade 5</option>
+              <option value="6">Grade 6</option>
+              <option value="7">Grade 7</option>
+              <option value="8">Grade 8</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="student-instrument">Instrument</label>
+            <select id="student-instrument">
+              <option value="Piano">Piano</option>
+              <option value="Guitar">Guitar</option>
+              <option value="Violin">Violin</option>
+              <option value="Voice">Voice</option>
+              <option value="Drums">Drums</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="student-parent">Parent/Guardian Name</label>
+          <input type="text" id="student-parent">
+        </div>
+        <div class="form-group">
+          <label for="student-status">Status</label>
+          <select id="student-status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="student-notes">Notes</label>
+          <textarea id="student-notes" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('student-modal')">Cancel</button>
+        <button id="save-student-btn" class="btn btn-primary">Save Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Book Modal -->
+  <div id="book-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="book-modal-title">Add Book</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('book-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="book-id">
+        <div class="form-group">
+          <label for="book-title">Book Title *</label>
+          <input type="text" id="book-title" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="book-grade">Grade Level *</label>
+            <select id="book-grade">
+              <option value="1">Grade 1</option>
+              <option value="2">Grade 2</option>
+              <option value="3">Grade 3</option>
+              <option value="4">Grade 4</option>
+              <option value="5">Grade 5</option>
+              <option value="6">Grade 6</option>
+              <option value="7">Grade 7</option>
+              <option value="8">Grade 8</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="book-stock">Initial Stock *</label>
+            <input type="number" id="book-stock" min="0" value="5" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="book-threshold">Low Stock Alert Threshold</label>
+          <input type="number" id="book-threshold" min="0" value="2">
+        </div>
+        <div class="form-group">
+          <label for="book-isbn">ISBN</label>
+          <input type="text" id="book-isbn">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('book-modal')">Cancel</button>
+        <button id="save-book-btn" class="btn btn-primary">Save Book</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Issue Book Modal -->
+  <div id="issue-book-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Issue Book to Student</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('issue-book-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="issue-book-select">Book *</label>
+          <select id="issue-book-select" required></select>
+        </div>
+        <div class="form-group">
+          <label for="issue-student-select">Student *</label>
+          <select id="issue-student-select" required></select>
+        </div>
+        <div class="form-group">
+          <label for="issue-condition">Condition</label>
+          <select id="issue-condition">
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+            <option value="poor">Poor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="issue-notes">Notes</label>
+          <textarea id="issue-notes" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('issue-book-modal')">Cancel</button>
+        <button id="confirm-issue-btn" class="btn btn-primary">Issue Book</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Observation Modal -->
+  <div id="observation-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="observation-modal-title">Add Observation</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('observation-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="observation-id">
+        <div class="form-group">
+          <label for="observation-student">Student *</label>
+          <select id="observation-student" required></select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="observation-date">Date *</label>
+            <input type="date" id="observation-date" required>
+          </div>
+          <div class="form-group">
+            <label for="observation-category">Category</label>
+            <select id="observation-category">
+              <option value="general">General</option>
+              <option value="progress">Progress</option>
+              <option value="behavior">Behavior</option>
+              <option value="technique">Technique</option>
+              <option value="performance">Performance</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="observation-title">Title *</label>
+          <input type="text" id="observation-title" required>
+        </div>
+        <div class="form-group">
+          <label for="observation-content">Observation Notes *</label>
+          <textarea id="observation-content" rows="4" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="observation-flags">Flags (comma-separated)</label>
+          <input type="text" id="observation-flags" placeholder="e.g. needs_attention, practice_issue">
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="observation-followup"> Follow-up required
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('observation-modal')">Cancel</button>
+        <button id="save-observation-btn" class="btn btn-primary">Save Observation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Profile Modal -->
+  <div id="profile-modal" class="modal-overlay hidden">
+    <div class="modal" style="max-width: 800px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="profile-student-name">Student Profile</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('profile-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs" style="margin-bottom: 16px;">
+          <div class="tab active" data-profile-tab="overview">Overview</div>
+          <div class="tab" data-profile-tab="handover">Handover Notes</div>
+          <div class="tab" data-profile-tab="trinity">Trinity</div>
+          <div class="tab" data-profile-tab="comms">Comms Log</div>
+        </div>
+        <div id="profile-content"></div>
+        <div id="profile-handover-content" class="hidden"></div>
+        <div id="profile-trinity-content" class="hidden"></div>
+        <div id="profile-comms-content" class="hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('profile-modal')">Close</button>
+        <button id="profile-export-pdf-btn" class="btn btn-secondary">Export PDF</button>
+        <button id="profile-issue-btn" class="btn btn-primary">Issue Book</button>
+        <button id="profile-observation-btn" class="btn btn-secondary">Add Observation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trinity Exam Modal -->
+  <div id="trinity-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="trinity-modal-title">Record Exam Result</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('trinity-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="trinity-id">
+        <div class="form-group">
+          <label for="trinity-student">Student *</label>
+          <select id="trinity-student" required></select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="trinity-date">Exam Date *</label>
+            <input type="date" id="trinity-date" required>
+          </div>
+          <div class="form-group">
+            <label for="trinity-grade">Grade Level *</label>
+            <select id="trinity-grade" required>
+              <option value="1">Grade 1</option>
+              <option value="2">Grade 2</option>
+              <option value="3">Grade 3</option>
+              <option value="4">Grade 4</option>
+              <option value="5">Grade 5</option>
+              <option value="6">Grade 6</option>
+              <option value="7">Grade 7</option>
+              <option value="8">Grade 8</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Result *</label>
+          <div style="display: flex; gap: 12px; margin-top: 8px;">
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="radio" name="trinity-result" value="passed" required> Passed
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="radio" name="trinity-result" value="merit"> Merit
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="radio" name="trinity-result" value="distinction"> Distinction
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="radio" name="trinity-result" value="fail"> Fail
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('trinity-modal')">Cancel</button>
+        <button id="save-trinity-btn" class="btn btn-primary">Save Result</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Waiting List Lead Modal -->
+  <div id="waitlist-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="waitlist-modal-title">Add Lead</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('waitlist-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="waitlist-id">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="waitlist-parent">Parent Name *</label>
+            <input type="text" id="waitlist-parent" required>
+          </div>
+          <div class="form-group">
+            <label for="waitlist-student">Student Name</label>
+            <input type="text" id="waitlist-student">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="waitlist-instrument">Instrument</label>
+            <select id="waitlist-instrument">
+              <option value="Piano">Piano</option>
+              <option value="Guitar">Guitar</option>
+              <option value="Violin">Violin</option>
+              <option value="Voice">Voice</option>
+              <option value="Drums">Drums</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="waitlist-followup">Follow-Up Date</label>
+            <input type="date" id="waitlist-followup">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="waitlist-phone">Phone</label>
+            <input type="tel" id="waitlist-phone">
+          </div>
+          <div class="form-group">
+            <label for="waitlist-email">Email</label>
+            <input type="email" id="waitlist-email">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="waitlist-status">Status</label>
+          <select id="waitlist-status">
+            <option value="waiting">Waiting</option>
+            <option value="converted">Converted</option>
+            <option value="expired">Expired</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="waitlist-notes">Notes</label>
+          <textarea id="waitlist-notes" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('waitlist-modal')">Cancel</button>
+        <button id="save-waitlist-btn" class="btn btn-primary">Save Lead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Handover Note Modal -->
+  <div id="handover-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Teacher Handover Note</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('handover-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="handover-student-id">
+        <input type="hidden" id="handover-id">
+        <div class="form-group">
+          <label for="handover-content">Handover Note *</label>
+          <textarea id="handover-content" rows="6" placeholder="Describe what was last taught, where the student struggles, what pieces they're working on, and any other context for the next teacher..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('handover-modal')">Cancel</button>
+        <button id="save-handover-btn" class="btn btn-primary">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Communication Modal -->
+  <div id="comms-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Log Communication</h2>
+        <button class="btn btn-icon btn-secondary" onclick="closeModal('comms-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="comms-student-id">
+        <div class="form-group">
+          <label for="comms-channel">Channel *</label>
+          <select id="comms-channel" required>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="call">Phone Call</option>
+            <option value="email">Email</option>
+            <option value="in-person">In Person</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="comms-subject">Subject *</label>
+          <input type="text" id="comms-subject" required placeholder="e.g. Attendance concern, Fee reminder">
+        </div>
+        <div class="form-group">
+          <label for="comms-content">Details</label>
+          <textarea id="comms-content" rows="4" placeholder="What was discussed..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('comms-modal')">Cancel</button>
+        <button id="save-comms-btn" class="btn btn-primary">Log Communication</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // CONFIGURATION
+    // ============================================
+    const CONFIG = window.APP_CONFIG || {
+      SUPABASE_URL: 'https://jodhesdjwgdmfzbgqvpf.supabase.co',
+      SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvZGhlc2Rqd2dkbWZ6YmdxdnBmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMTc2MTQsImV4cCI6MjA5MjU5MzYxNH0.bchsrOmwXsfBhT2WzisRm_656F5BBdfH27T4Ic2DCs4',
+      GENERATE_REPORT_FUNCTION: '/.netlify/functions/generate-report',
+    };
+
+    // ============================================
+    // SUPABASE CLIENT
+    // ============================================
+    let supabaseClient = null;
+    let currentUser = null;
+
+    function initSupabase() {
+      supabaseClient = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    }
+
+    // ============================================
+    // UTILITIES
+    // ============================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function showLoading() { document.getElementById('loading-overlay').classList.remove('hidden'); }
+    function hideLoading() { document.getElementById('loading-overlay').classList.add('hidden'); }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function debounce(fn, delay) {
+      let timeout;
+      return (...args) => {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => fn(...args), delay);
+      };
+    }
+
+    // ============================================
+    // AUTH
+    // ============================================
+    let isSignUpMode = false;
+
+    function toggleAuthMode() {
+      isSignUpMode = !isSignUpMode;
+      const nameLabel = document.getElementById('login-name-label');
+      const nameInput = document.getElementById('login-name');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const toggleLink = document.getElementById('auth-toggle');
+      const subtitle = document.querySelector('.auth-subtitle');
+
+      if (isSignUpMode) {
+        nameLabel.classList.remove('hidden');
+        nameInput.classList.remove('hidden');
+        submitBtn.textContent = 'Sign Up';
+        toggleLink.textContent = 'Already have an account? Sign in';
+        subtitle.textContent = 'Create your admin account';
+      } else {
+        nameLabel.classList.add('hidden');
+        nameInput.classList.add('hidden');
+        submitBtn.textContent = 'Sign In';
+        toggleLink.textContent = "Don't have an account? Sign up";
+        subtitle.textContent = 'Music School Management';
+      }
+      document.getElementById('auth-error').textContent = '';
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      console.log('Auth handler called, isSignUpMode:', isSignUpMode);
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const name = document.getElementById('login-name').value;
+      const errorDiv = document.getElementById('auth-error');
+      errorDiv.textContent = '';
+
+      try {
+        showLoading();
+        if (isSignUpMode) {
+          // Sign up
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: name } },
+          });
+          console.log('Sign up result:', data, error);
+          if (error) throw error;
+          if (data.user) {
+            showToast('Account created! Please check your email to confirm.');
+            showApp();
+          } else {
+            showToast('Sign up successful! Please check your email to confirm.');
+          }
+        } else {
+          // Sign in
+          console.log('Attempting sign in with:', email);
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          console.log('Sign in result:', data, error);
+          if (error) throw error;
+          currentUser = data.user;
+          showApp();
+        }
+      } catch (err) {
+        console.error('Auth error:', err);
+        errorDiv.textContent = err.message || 'Authentication failed. Please try again.';
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function handleLogout() {
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+      hideApp();
+    }
+
+    async function checkAuth() {
+      showLoading();
+      initSupabase();
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        currentUser = session.user;
+        showApp();
+      } else {
+        document.getElementById('auth-screen').classList.remove('hidden');
+      }
+      hideLoading();
+    }
+
+    function showApp() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-layout').classList.remove('hidden');
+      document.getElementById('user-info').textContent = currentUser.email;
+      loadAllData();
+      navigateTo('dashboard');
+    }
+
+    function hideApp() {
+      document.getElementById('app-layout').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    // ============================================
+    // NAVIGATION
+    // ============================================
+    function navigateTo(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`page-${page}`)?.classList.remove('hidden');
+      document.querySelector(`.nav-item[data-page="${page}"]`)?.classList.add('active');
+
+      if (page === 'dashboard') loadDashboard();
+      if (page === 'students') loadStudents();
+      if (page === 'inventory') loadInventory();
+      if (page === 'reports') loadReports();
+      if (page === 'observations') loadObservations();
+    }
+
+    // ============================================
+    // DATA LOADING
+    // ============================================
+    // Store student list for reuse
+    window._cachedStudents = [];
+
+    async function loadAllData() {
+      const [studentsData] = await Promise.all([
+        loadStudentsReturn(),
+        loadInventoryReturn(),
+        loadReportsReturn(),
+        loadObservationsReturn(),
+      ]);
+      window._cachedStudents = studentsData;
+    }
+
+    // Wrapper functions for navigateTo compatibility
+    async function loadStudents() { await loadStudentsReturn(); }
+    async function loadInventory() { await loadInventoryReturn(); }
+    async function loadReports() { await loadReportsReturn(); }
+    async function loadObservations() { await loadObservationsReturn(); }
+
+    async function loadStudentsReturn() {
+      const { data, error } = await supabaseClient.from('students').select('*').order('name');
+      if (error) { showToast('Failed to load students', 'error'); return []; }
+      renderStudentsTable(data || []);
+      populateStudentSelect('report-student', data || []);
+      populateStudentSelect('observation-student', data || []);
+      populateStudentSelect('issue-student-select', data || []);
+      populateStudentSelect('trinity-student', data || []);
+      return data || [];
+    }
+
+    async function loadInventoryReturn() {
+      const [booksRes, issuancesRes] = await Promise.all([
+        supabaseClient.from('books').select('*').order('grade_level'),
+        supabaseClient.from('book_issuances').select('*, books(title, grade_level), students(name)').order('issued_date', { ascending: false }),
+      ]);
+      if (booksRes.error) { showToast('Failed to load books', 'error'); return; }
+      if (issuancesRes.error) { showToast('Failed to load issuances', 'error'); return; }
+      renderInventory(booksRes.data || []);
+      renderIssuanceLog(issuancesRes.data || []);
+      populateBookSelect(booksRes.data || []);
+    }
+
+    async function loadReportsReturn() {
+      const { data, error } = await supabaseClient
+        .from('reports')
+        .select('*, students(name)')
+        .order('created_at', { ascending: false });
+      if (error) { showToast('Failed to load reports', 'error'); return; }
+      renderSavedReports(data || []);
+    }
+
+    async function loadObservationsReturn() {
+      const { data, error } = await supabaseClient
+        .from('observations')
+        .select('*, students(name)')
+        .order('observation_date', { ascending: false });
+      if (error) { showToast('Failed to load observations', 'error'); return; }
+      renderObservations(data || []);
+    }
+
+    async function loadDashboard() {
+      const [studentsRes, reportsRes, booksRes] = await Promise.all([
+        supabaseClient.from('students').select('id', { count: 'exact' }),
+        supabaseClient.from('reports').select('id', { count: 'exact' }),
+        supabaseClient.from('books').select('*'),
+      ]);
+
+      const studentsCount = studentsRes.count || 0;
+      const reportsCount = reportsRes.count || 0;
+      const lowStock = (booksRes.data || []).filter(b => b.total_stock <= b.low_stock_threshold);
+
+      document.getElementById('dashboard-stats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Total Students</div>
+          <div class="stat-value">${studentsCount}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Reports Generated</div>
+          <div class="stat-value">${reportsCount}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Book Titles</div>
+          <div class="stat-value">${(booksRes.data || []).length}</div>
+        </div>
+        <div class="stat-card ${lowStock.length > 0 ? 'text-warning' : ''}">
+          <div class="stat-label">Low Stock Alerts</div>
+          <div class="stat-value">${lowStock.length}</div>
+        </div>
+      `;
+
+      const recentReports = await supabase
+        .from('reports')
+        .select('*, students(name)')
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      const activityHtml = (recentReports.data || []).map(r => `
+        <div style="padding: 12px 0; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between;">
+          <div>
+            <strong>${r.students?.name || 'Unknown'}</strong> — ${r.tone.replace('_', ' ')} report
+          </div>
+          <div class="text-muted">${formatDate(r.created_at)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('recent-activity').innerHTML = activityHtml || '<p class="text-muted">No recent activity</p>';
+    }
+
+    // ============================================
+    // RENDER FUNCTIONS
+    // ============================================
+    function renderStudentsTable(students) {
+      const tbody = document.getElementById('students-table-body');
+      if (students.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">No students yet. Add your first student!</td></tr>';
+        return;
+      }
+      tbody.innerHTML = students.map(s => `
+        <tr>
+          <td><strong>${s.name}</strong></td>
+          <td>Grade ${s.grade_level}</td>
+          <td>${s.instrument}</td>
+          <td><span class="badge badge-${s.status === 'active' ? 'green' : s.status === 'inactive' ? 'yellow' : 'gray'}">${s.status}</span></td>
+          <td>
+            <button class="btn btn-sm btn-secondary" onclick="viewStudentProfile('${s.id}')">View</button>
+            <button class="btn btn-sm btn-secondary" onclick="editStudent('${s.id}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteStudent('${s.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderInventory(books) {
+      const grid = document.getElementById('inventory-grid');
+      const alertsDiv = document.getElementById('low-stock-alerts');
+
+      const lowStockBooks = books.filter(b => b.total_stock <= b.low_stock_threshold);
+
+      if (lowStockBooks.length > 0) {
+        alertsDiv.innerHTML = `
+          <div class="card" style="border-color: var(--danger); margin-bottom: 24px; background: rgba(239, 68, 68, 0.05);">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span style="font-size: 24px;">⚠️</span>
+              <div>
+                <strong class="text-danger">Low Stock Alert</strong>
+                <p class="text-muted" style="margin: 0; font-size: 13px;">${lowStockBooks.map(b => `${b.title} (Grade ${b.grade_level}) — ${b.total_stock} left`).join(', ')}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        alertsDiv.innerHTML = '';
+      }
+
+      grid.innerHTML = books.map(b => `
+        <div class="inventory-card ${b.total_stock <= b.low_stock_threshold ? 'low-stock' : ''}">
+          <div class="inventory-card-header">
+            <div>
+              <div class="inventory-card-title">${b.title}</div>
+              <div class="inventory-card-grade">Grade ${b.grade_level}</div>
+            </div>
+            <span class="badge ${b.total_stock <= b.low_stock_threshold ? 'badge-red' : 'badge-green'}">
+              ${b.total_stock} in stock
+            </span>
+          </div>
+          <div class="inventory-card-stock">
+            <span class="inventory-card-stock-value">${b.total_stock}</span>
+            <span class="inventory-card-issued">of ${b.total_stock + (b.issued_count || 0)} available</span>
+          </div>
+          <div class="inventory-card-actions">
+            <button class="btn btn-sm btn-primary" onclick="openIssueModal('${b.id}')">Issue</button>
+            <button class="btn btn-sm btn-secondary" onclick="editBook('${b.id}')">Edit</button>
+          </div>
+        </div>
+      `).join('') || '<div class="empty-state"><p>No books in inventory. Add your first book!</p></div>';
+    }
+
+    function renderIssuanceLog(issuances) {
+      const tbody = document.getElementById('issuance-log-body');
+      tbody.innerHTML = issuances.map(i => `
+        <tr>
+          <td>${i.books?.title || 'Unknown'} (Grade ${i.books?.grade_level || '?'})</td>
+          <td>${i.students?.name || 'Unknown'}</td>
+          <td>${formatDate(i.issued_date)}</td>
+          <td><span class="badge ${i.returned_date ? 'badge-gray' : 'badge-green'}">${i.returned_date ? 'Returned' : 'Active'}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">No issuances recorded</td></tr>';
+    }
+
+    function renderSavedReports(reports) {
+      const tbody = document.getElementById('saved-reports-body');
+      tbody.innerHTML = reports.map(r => `
+        <tr>
+          <td>${formatDate(r.created_at)}</td>
+          <td>${r.students?.name || 'Unknown'}</td>
+          <td><span class="badge badge-${r.tone === 'good' ? 'green' : r.tone === 'average' ? 'yellow' : 'red'}">${r.tone.replace('_', ' ')}</span></td>
+          <td>
+            <button class="btn btn-sm btn-secondary" onclick="viewReport('${r.id}')">View</button>
+            <button class="btn btn-sm btn-secondary" onclick="exportReportPDF('${r.id}')">PDF</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteReport('${r.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">No saved reports</td></tr>';
+    }
+
+    function renderObservations(observations) {
+      const timeline = document.getElementById('observations-timeline-content');
+      const list = document.getElementById('observations-list-body');
+
+      timeline.innerHTML = observations.map(o => `
+        <div class="timeline-item">
+          <div class="timeline-date">${formatDate(o.observation_date)} — ${o.students?.name || 'Unknown'}</div>
+          <div class="timeline-title">${o.title}</div>
+          <div class="timeline-content">${o.content}</div>
+          <span class="timeline-category">${o.category}</span>
+          ${o.flags?.length > 0 ? o.flags.map(f => `<span class="badge badge-red" style="margin-left: 8px;">${f}</span>`).join('') : ''}
+        </div>
+      `).join('') || '<p class="text-muted">No observations recorded</p>';
+
+      list.innerHTML = observations.map(o => `
+        <tr>
+          <td>${formatDate(o.observation_date)}</td>
+          <td>${o.students?.name || 'Unknown'}</td>
+          <td><span class="badge badge-gray">${o.category}</span></td>
+          <td>${o.title}</td>
+          <td>
+            <button class="btn btn-sm btn-secondary" onclick="viewObservation('${o.id}')">View</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteObservation('${o.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No observations</td></tr>';
+    }
+
+    // ============================================
+    // STUDENT CRUD
+    // ============================================
+    function openAddStudent() {
+      document.getElementById('student-modal-title').textContent = 'Add Student';
+      document.getElementById('student-id').value = '';
+      document.getElementById('student-name').value = '';
+      document.getElementById('student-email').value = '';
+      document.getElementById('student-phone').value = '';
+      document.getElementById('student-grade').value = '1';
+      document.getElementById('student-instrument').value = 'Piano';
+      document.getElementById('student-parent').value = '';
+      document.getElementById('student-status').value = 'active';
+      document.getElementById('student-notes').value = '';
+      openModal('student-modal');
+    }
+
+    async function editStudent(id) {
+      const { data, error } = await supabaseClient.from('students').select('*').eq('id', id).single();
+      if (error || !data) { showToast('Student not found', 'error'); return; }
+
+      document.getElementById('student-modal-title').textContent = 'Edit Student';
+      document.getElementById('student-id').value = data.id;
+      document.getElementById('student-name').value = data.name;
+      document.getElementById('student-email').value = data.email || '';
+      document.getElementById('student-phone').value = data.phone || '';
+      document.getElementById('student-grade').value = data.grade_level || 1;
+      document.getElementById('student-instrument').value = data.instrument || 'Piano';
+      document.getElementById('student-parent').value = data.parent_name || '';
+      document.getElementById('student-status').value = data.status || 'active';
+      document.getElementById('student-notes').value = data.notes || '';
+      openModal('student-modal');
+    }
+
+    async function saveStudent() {
+      const id = document.getElementById('student-id').value;
+      const student = {
+        name: document.getElementById('student-name').value,
+        email: document.getElementById('student-email').value || null,
+        phone: document.getElementById('student-phone').value || null,
+        parent_name: document.getElementById('student-parent').value || null,
+        grade_level: parseInt(document.getElementById('student-grade').value),
+        instrument: document.getElementById('student-instrument').value,
+        status: document.getElementById('student-status').value,
+        notes: document.getElementById('student-notes').value || null,
+      };
+
+      showLoading();
+      let error;
+      if (id) {
+        const { error: err } = await supabaseClient.from('students').update(student).eq('id', id);
+        error = err;
+      } else {
+        const { error: err } = await supabaseClient.from('students').insert(student);
+        error = err;
+      }
+
+      hideLoading();
+      if (error) { showToast('Failed to save student: ' + error.message, 'error'); return; }
+      showToast('Student saved successfully');
+      closeModal('student-modal');
+      loadStudents();
+    }
+
+    async function deleteStudent(id) {
+      if (!confirm('Are you sure you want to delete this student? This cannot be undone.')) return;
+      showLoading();
+      const { error } = await supabaseClient.from('students').delete().eq('id', id);
+      hideLoading();
+      if (error) { showToast('Failed to delete student', 'error'); return; }
+      showToast('Student deleted');
+      loadStudents();
+    }
+
+    async function viewStudentProfile(id) {
+      const { data: student, error } = await supabaseClient.from('students').select('*').eq('id', id).single();
+      if (error || !student) { showToast('Student not found', 'error'); return; }
+
+      const [observationsRes, reportsRes] = await Promise.all([
+        supabaseClient.from('observations').select('*').eq('student_id', id).order('observation_date', { ascending: false }).limit(5),
+        supabaseClient.from('reports').select('*').eq('student_id', id).order('created_at', { ascending: false }).limit(5),
+      ]);
+
+      document.getElementById('profile-student-name').textContent = student.name;
+      document.getElementById('profile-content').innerHTML = `
+        <div class="stats-grid" style="margin-bottom: 24px;">
+          <div class="stat-card">
+            <div class="stat-label">Grade Level</div>
+            <div class="stat-value">${student.grade_level}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Instrument</div>
+            <div class="stat-value">${student.instrument}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Status</div>
+            <div class="stat-value"><span class="badge badge-${student.status === 'active' ? 'green' : 'yellow'}">${student.status}</span></div>
+          </div>
+        </div>
+        <h4 style="margin-bottom: 12px;">Recent Observations</h4>
+        ${(observationsRes.data || []).map(o => `
+          <div style="padding: 12px; background: var(--bg-tertiary); border-radius: 8px; margin-bottom: 8px;">
+            <div style="font-size: 12px; color: var(--text-muted);">${formatDate(o.observation_date)}</div>
+            <div style="font-weight: 500;">${o.title}</div>
+            <div style="font-size: 13px; color: var(--text-secondary);">${o.content}</div>
+          </div>
+        `).join('') || '<p class="text-muted">No observations</p>'}
+        <h4 style="margin: 24px 0 12px;">Recent Reports</h4>
+        ${(reportsRes.data || []).map(r => `
+          <div style="padding: 12px; background: var(--bg-tertiary); border-radius: 8px; margin-bottom: 8px;">
+            <div style="display: flex; justify-content: space-between;">
+              <span class="badge badge-${r.tone === 'good' ? 'green' : r.tone === 'average' ? 'yellow' : 'red'}">${r.tone.replace('_', ' ')}</span>
+              <span style="font-size: 12px; color: var(--text-muted);">${formatDate(r.created_at)}</span>
+            </div>
+          </div>
+        `).join('') || '<p class="text-muted">No reports</p>'}
+      `;
+
+      document.getElementById('profile-issue-btn').onclick = () => {
+        closeModal('profile-modal');
+        openIssueModalForStudent(id);
+      };
+      document.getElementById('profile-observation-btn').onclick = () => {
+        closeModal('profile-modal');
+        openAddObservation(id);
+      };
+
+      openModal('profile-modal');
+    }
+
+    // ============================================
+    // BOOK CRUD
+    // ============================================
+    function openAddBook() {
+      document.getElementById('book-modal-title').textContent = 'Add Book';
+      document.getElementById('book-id').value = '';
+      document.getElementById('book-title').value = '';
+      document.getElementById('book-grade').value = '1';
+      document.getElementById('book-stock').value = '5';
+      document.getElementById('book-threshold').value = '2';
+      document.getElementById('book-isbn').value = '';
+      openModal('book-modal');
+    }
+
+    async function editBook(id) {
+      const { data, error } = await supabaseClient.from('books').select('*').eq('id', id).single();
+      if (error || !data) { showToast('Book not found', 'error'); return; }
+
+      document.getElementById('book-modal-title').textContent = 'Edit Book';
+      document.getElementById('book-id').value = data.id;
+      document.getElementById('book-title').value = data.title;
+      document.getElementById('book-grade').value = data.grade_level;
+      document.getElementById('book-stock').value = data.total_stock;
+      document.getElementById('book-threshold').value = data.low_stock_threshold;
+      document.getElementById('book-isbn').value = data.isbn || '';
+      openModal('book-modal');
+    }
+
+    async function saveBook() {
+      const id = document.getElementById('book-id').value;
+      const book = {
+        title: document.getElementById('book-title').value,
+        grade_level: parseInt(document.getElementById('book-grade').value),
+        total_stock: parseInt(document.getElementById('book-stock').value),
+        low_stock_threshold: parseInt(document.getElementById('book-threshold').value),
+        isbn: document.getElementById('book-isbn').value || null,
+      };
+
+      showLoading();
+      let error;
+      if (id) {
+        const { error: err } = await supabaseClient.from('books').update(book).eq('id', id);
+        error = err;
+      } else {
+        const { error: err } = await supabaseClient.from('books').insert(book);
+        error = err;
+      }
+
+      hideLoading();
+      if (error) { showToast('Failed to save book: ' + error.message, 'error'); return; }
+      showToast('Book saved successfully');
+      closeModal('book-modal');
+      loadInventory();
+    }
+
+    // ============================================
+    // BOOK ISSUANCE
+    // ============================================
+    function populateBookSelect(books) {
+      const select = document.getElementById('issue-book-select');
+      select.innerHTML = '<option value="">Select a book...</option>' +
+        books.filter(b => b.total_stock > 0).map(b =>
+          `<option value="${b.id}">${b.title} (Grade ${b.grade_level}) — ${b.total_stock} available</option>`
+        ).join('');
+    }
+
+    function openIssueModal(bookId) {
+      document.getElementById('issue-book-select').value = bookId || '';
+      document.getElementById('issue-student-select').value = '';
+      document.getElementById('issue-condition').value = 'good';
+      document.getElementById('issue-notes').value = '';
+      openModal('issue-book-modal');
+    }
+
+    function openIssueModalForStudent(studentId) {
+      document.getElementById('issue-book-select').value = '';
+      document.getElementById('issue-student-select').value = studentId;
+      document.getElementById('issue-condition').value = 'good';
+      document.getElementById('issue-notes').value = '';
+      openModal('issue-book-modal');
+    }
+
+    async function issueBook() {
+      const bookId = document.getElementById('issue-book-select').value;
+      const studentId = document.getElementById('issue-student-select').value;
+      if (!bookId || !studentId) { showToast('Please select both book and student', 'error'); return; }
+
+      showLoading();
+      const { error } = await supabaseClient.from('book_issuances').insert({
+        book_id: bookId,
+        student_id: studentId,
+        condition_issued: document.getElementById('issue-condition').value,
+        notes: document.getElementById('issue-notes').value || null,
+      });
+      hideLoading();
+
+      if (error) { showToast('Failed to issue book: ' + error.message, 'error'); return; }
+      showToast('Book issued successfully');
+      closeModal('issue-book-modal');
+      loadInventory();
+    }
+
+    // ============================================
+    // OBSERVATION CRUD
+    // ============================================
+    function openAddObservation(studentId = null) {
+      document.getElementById('observation-modal-title').textContent = 'Add Observation';
+      document.getElementById('observation-id').value = '';
+      document.getElementById('observation-student').value = studentId || '';
+      document.getElementById('observation-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('observation-category').value = 'general';
+      document.getElementById('observation-title').value = '';
+      document.getElementById('observation-content').value = '';
+      document.getElementById('observation-flags').value = '';
+      document.getElementById('observation-followup').checked = false;
+      openModal('observation-modal');
+    }
+
+    async function saveObservation() {
+      const studentId = document.getElementById('observation-student').value;
+      if (!studentId) { showToast('Please select a student', 'error'); return; }
+
+      const flagsVal = document.getElementById('observation-flags').value;
+      const flags = flagsVal ? flagsVal.split(',').map(f => f.trim()).filter(f => f) : [];
+
+      const observation = {
+        student_id: studentId,
+        observation_date: document.getElementById('observation-date').value,
+        category: document.getElementById('observation-category').value,
+        title: document.getElementById('observation-title').value,
+        content: document.getElementById('observation-content').value,
+        flags: flags,
+        follow_up_required: document.getElementById('observation-followup').checked,
+      };
+
+      showLoading();
+      const { error } = await supabaseClient.from('observations').insert(observation);
+      hideLoading();
+
+      if (error) { showToast('Failed to save observation: ' + error.message, 'error'); return; }
+      showToast('Observation saved');
+      closeModal('observation-modal');
+      loadObservations();
+    }
+
+    async function deleteObservation(id) {
+      if (!confirm('Delete this observation?')) return;
+      showLoading();
+      await supabaseClient.from('observations').delete().eq('id', id);
+      hideLoading();
+      showToast('Observation deleted');
+      loadObservations();
+    }
+
+    // ============================================
+    // REPORT GENERATION
+    // ============================================
+    let currentReportContent = '';
+
+    async function generateReport() {
+      const studentId = document.getElementById('report-student').value;
+      const tone = document.getElementById('report-tone').value;
+      if (!studentId) { showToast('Please select a student', 'error'); return; }
+
+      const student = (await supabaseClient.from('students').select('*').eq('id', studentId).single()).data;
+      if (!student) { showToast('Student not found', 'error'); return; }
+
+      document.getElementById('generate-report-btn').classList.add('hidden');
+      document.getElementById('report-generating').classList.remove('hidden');
+
+      try {
+        const response = await fetch(CONFIG.GENERATE_REPORT_FUNCTION, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentName: student.name,
+            tone: tone,
+            gradeLevel: student.grade_level,
+            instrument: student.instrument,
+          }),
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.error || 'Failed to generate report');
+        }
+
+        const result = await response.json();
+        currentReportContent = result.report;
+
+        const preview = document.getElementById('report-preview');
+        const placeholder = document.getElementById('report-placeholder');
+        const actions = document.getElementById('report-actions');
+
+        preview.innerHTML = `
+          <h3>Music Progress Report — ${student.name}</h3>
+          ${currentReportContent.split('\n').map(p => p.trim() ? `<p>${p}</p>` : '').join('')}
+          <div class="signature">
+            <p>Eli's Learning Music School</p>
+            <p>${formatDate(new Date())}</p>
+          </div>
+        `;
+
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        actions.classList.remove('hidden');
+
+      } catch (err) {
+        showToast('Failed to generate report: ' + err.message, 'error');
+      } finally {
+        document.getElementById('generate-report-btn').classList.remove('hidden');
+        document.getElementById('report-generating').classList.add('hidden');
+      }
+    }
+
+    async function saveReport() {
+      const studentId = document.getElementById('report-student').value;
+      const tone = document.getElementById('report-tone').value;
+      if (!studentId || !currentReportContent) { showToast('Generate a report first', 'error'); return; }
+
+      showLoading();
+      const { error } = await supabaseClient.from('reports').insert({
+        student_id: studentId,
+        tone: tone,
+        content: currentReportContent,
+        generated_ai: true,
+      });
+      hideLoading();
+
+      if (error) { showToast('Failed to save report: ' + error.message, 'error'); return; }
+      showToast('Report saved successfully');
+      loadReports();
+      loadDashboard();
+    }
+
+    function copyReport() {
+      const studentId = document.getElementById('report-student').value;
+      const student = document.querySelector(`#report-student option[value="${studentId}"]`)?.text;
+      const text = `${student}\n\n${currentReportContent}\n\n— Eli's Learning Music School`;
+      navigator.clipboard.writeText(text).then(() => showToast('Report copied to clipboard'));
+    }
+
+    function printReport() {
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <html><head><title>Progress Report</title>
+        <style>body { font-family: Georgia, serif; padding: 40px; line-height: 1.8; } h3 { text-align: center; } p { text-align: justify; margin-bottom: 16px; } .signature { margin-top: 40px; text-align: right; font-style: italic; }</style>
+        </head><body>
+        <h3>Music Progress Report</h3>
+        ${currentReportContent.split('\n').map(p => p.trim() ? `<p>${p}</p>` : '').join('')}
+        <div class="signature"><p>Eli's Learning Music School</p><p>${formatDate(new Date())}</p></div>
+        </body></html>
+      `);
+      printWindow.document.close();
+      printWindow.print();
+    }
+
+    async function deleteReport(id) {
+      if (!confirm('Delete this report?')) return;
+      showLoading();
+      await supabaseClient.from('reports').delete().eq('id', id);
+      hideLoading();
+      showToast('Report deleted');
+      loadReports();
+    }
+
+    // ============================================
+    // HELPER FUNCTIONS
+    // ============================================
+    function populateStudentSelect(selectId, students) {
+      const select = document.getElementById(selectId);
+      if (!select) return;
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">Choose a student...</option>' +
+        students.map(s => `<option value="${s.id}">${s.name} (Grade ${s.grade_level})</option>`).join('');
+      select.value = currentVal;
+    }
+
+    // ============================================
+    // TAB HANDLING
+    // ============================================
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const tabGroup = tab.parentElement;
+        const tabName = tab.dataset.tab;
+        tabGroup.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('observations-timeline').classList.toggle('hidden', tabName !== 'timeline');
+        document.getElementById('observations-list').classList.toggle('hidden', tabName !== 'list');
+      });
+    });
+
+    // ============================================
+    // EVENT LISTENERS
+    // ============================================
+    document.getElementById('login-form').addEventListener('submit', handleAuth);
+    document.getElementById('auth-toggle').addEventListener('click', (e) => { e.preventDefault(); toggleAuthMode(); });
+    document.getElementById('logout-btn').addEventListener('click', handleLogout);
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => navigateTo(item.dataset.page));
+    });
+
+    document.getElementById('add-student-btn').addEventListener('click', openAddStudent);
+    document.getElementById('save-student-btn').addEventListener('click', saveStudent);
+
+    document.getElementById('add-book-btn').addEventListener('click', openAddBook);
+    document.getElementById('save-book-btn').addEventListener('click', saveBook);
+
+    document.getElementById('confirm-issue-btn').addEventListener('click', issueBook);
+
+    document.getElementById('add-observation-btn').addEventListener('click', openAddObservation);
+    document.getElementById('save-observation-btn').addEventListener('click', saveObservation);
+
+    document.getElementById('generate-report-btn').addEventListener('click', generateReport);
+    document.getElementById('save-report-btn').addEventListener('click', saveReport);
+    document.getElementById('copy-report-btn').addEventListener('click', copyReport);
+    document.getElementById('print-report-btn').addEventListener('click', printReport);
+
+    // Mobile menu
+    document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+      document.querySelector('.sidebar').classList.toggle('open');
+    });
+
+    // Close sidebar on mobile nav click
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          document.querySelector('.sidebar').classList.remove('open');
+        }
+      });
+    });
+
+    // ============================================
+    // LIVE DASHBOARD
+    // ============================================
+    let dashboardInterval = null;
+
+    function formatTime12h(time24) {
+      if (!time24) return '';
+      const [h, m] = time24.split(':').map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const hour = h % 12 || 12;
+      return `${hour}:${m.toString().padStart(2, '0')} ${ampm}`;
+    }
+
+    function getDayOfWeek() {
+      return new Date().getDay();
+    }
+
+    function getCurrentTimeStr() {
+      return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    }
+
+    function getCurrentDateStr() {
+      return new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function timeToMinutes(timeStr) {
+      if (!timeStr) return 0;
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function getMinutesUntil(timeStr) {
+      const now = new Date();
+      const [h, m] = timeStr.split(':').map(Number);
+      const target = new Date();
+      target.setHours(h, m, 0, 0);
+      if (target <= now) target.setDate(target.getDate() + 1);
+      return Math.round((target - now) / 60000);
+    }
+
+    function formatCountdown(minutes) {
+      if (minutes < 60) return `${minutes} min`;
+      const h = Math.floor(minutes / 60);
+      const m = minutes % 60;
+      return m > 0 ? `${h}h ${m}m` : `${h}h`;
+    }
+
+    function timeAgo(dateStr) {
+      const now = new Date();
+      const then = new Date(dateStr);
+      const diffMs = now - then;
+      const diffMin = Math.floor(diffMs / 60000);
+      if (diffMin < 1) return 'just now';
+      if (diffMin < 60) return `${diffMin} min ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      return `${diffDay}d ago`;
+    }
+
+    async function loadDashboard() {
+      const [studentsRes, reportsRes, booksRes, schedulesRes, activitiesRes] = await Promise.all([
+        supabaseClient.from('students').select('id', { count: 'exact' }),
+        supabaseClient.from('reports').select('id', { count: 'exact' }),
+        supabaseClient.from('books').select('*'),
+        supabaseClient.from('schedules').select('*, students(name, instrument)').eq('status', 'active'),
+        supabaseClient.from('activities').select('*').order('created_at', { ascending: false }).limit(10),
+      ]);
+
+      const studentsCount = studentsRes.count || 0;
+      const reportsCount = reportsRes.count || 0;
+      const lowStock = (booksRes.data || []).filter(b => b.total_stock <= b.low_stock_threshold);
+      const schedules = schedulesRes.data || [];
+      const activities = activitiesRes.data || [];
+      const todayDay = getDayOfWeek();
+
+      const todaySchedules = schedules.filter(s => s.day_of_week === todayDay).sort((a, b) => timeToMinutes(a.start_time) - timeToMinutes(b.start_time));
+      const now = new Date();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+      let currentLesson = null;
+      let nextLesson = null;
+
+      for (const s of todaySchedules) {
+        const startMin = timeToMinutes(s.start_time);
+        const endMin = timeToMinutes(s.end_time);
+        if (nowMinutes >= startMin && nowMinutes < endMin) {
+          currentLesson = s;
+        } else if (startMin > nowMinutes && !nextLesson) {
+          nextLesson = s;
+        }
+      }
+
+      const nextMinutes = nextLesson ? getMinutesUntil(nextLesson.start_time) : null;
+
+      // Live clock card
+      document.getElementById('dashboard-live-time').textContent = getCurrentTimeStr();
+      document.getElementById('dashboard-live-date').textContent = getCurrentDateStr();
+
+      // Current lesson
+      const currentCard = document.getElementById('current-lesson-card');
+      if (currentLesson) {
+        currentCard.classList.remove('hidden');
+        document.getElementById('current-lesson-name').textContent = `${currentLesson.students?.name || 'Unknown'} — ${currentLesson.students?.instrument || ''}`;
+        document.getElementById('current-lesson-time').textContent = `${formatTime12h(currentLesson.start_time)} — ${formatTime12h(currentLesson.end_time)}${currentLesson.room ? ' · ' + currentLesson.room : ''}`;
+        document.getElementById('current-lesson-indicator').classList.remove('hidden');
+      } else {
+        currentCard.classList.add('hidden');
+      }
+
+      // Next lesson
+      const nextCard = document.getElementById('next-lesson-card');
+      if (nextLesson) {
+        nextCard.classList.remove('hidden');
+        document.getElementById('next-lesson-name').textContent = nextLesson.students?.name || 'Unknown';
+        document.getElementById('next-lesson-details').textContent = `${nextLesson.students?.instrument || ''} · ${formatTime12h(nextLesson.start_time)} — ${formatTime12h(nextLesson.end_time)}${nextLesson.room ? ' · ' + nextLesson.room : ''}`;
+        const countdownEl = document.getElementById('next-lesson-countdown');
+        countdownEl.textContent = `Starts in ${formatCountdown(nextMinutes)}`;
+        countdownEl.classList.toggle('starts-soon', nextMinutes <= 15);
+      } else {
+        document.getElementById('next-lesson-name').textContent = 'No more lessons today';
+        document.getElementById('next-lesson-details').textContent = nextLesson ? `${nextLesson.students?.instrument}` : 'Enjoy your day!';
+        document.getElementById('next-lesson-countdown').classList.add('hidden');
+      }
+
+      // Schedule timeline
+      const timelineList = document.getElementById('schedule-timeline-list');
+      if (todaySchedules.length === 0) {
+        timelineList.innerHTML = '<p class="text-muted" style="padding: 12px 0;">No lessons scheduled for today</p>';
+      } else {
+        timelineList.innerHTML = todaySchedules.map(s => {
+          const startMin = timeToMinutes(s.start_time);
+          const endMin = timeToMinutes(s.end_time);
+          const isActive = nowMinutes >= startMin && nowMinutes < endMin;
+          const isPast = nowMinutes >= endMin;
+          return `
+            <div class="timeline-lesson ${isActive ? 'active' : ''} ${isPast ? 'past' : ''}">
+              ${isActive ? '<div class="lesson-pulse"></div>' : '<div style="width:10px"></div>'}
+              <span class="lesson-time">${formatTime12h(s.start_time)}</span>
+              <span class="lesson-name">${s.students?.name || 'Unknown'} <span style="color:var(--text-muted)">(${s.students?.instrument || ''})</span></span>
+              ${s.room ? `<span class="lesson-room">${s.room}</span>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Stats
+      document.getElementById('dashboard-stats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Total Students</div>
+          <div class="stat-value">${studentsCount}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Reports Generated</div>
+          <div class="stat-value">${reportsCount}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Book Titles</div>
+          <div class="stat-value">${(booksRes.data || []).length}</div>
+        </div>
+        <div class="stat-card ${lowStock.length > 0 ? 'text-warning' : ''}">
+          <div class="stat-label">Low Stock Alerts</div>
+          <div class="stat-value">${lowStock.length}</div>
+        </div>
+      `;
+
+      // Activity feed
+      renderActivityFeed(activities);
+    }
+
+    function renderActivityFeed(activities) {
+      const feed = document.getElementById('activity-feed-list');
+      if (!feed) return;
+
+      const icons = {
+        student_added: { icon: '👤', cls: 'student' },
+        book_issued: { icon: '📚', cls: 'book' },
+        report_generated: { icon: '📝', cls: 'report' },
+        observation_added: { icon: '👁', cls: 'observation' },
+      };
+
+      feed.innerHTML = activities.length === 0
+        ? '<p class="text-muted" style="padding:12px 0;text-align:center;">No recent activity</p>'
+        : activities.map(a => {
+            const info = icons[a.activity_type] || { icon: '📌', cls: '' };
+            return `
+              <div class="activity-item">
+                <div class="activity-icon ${info.cls}">${info.icon}</div>
+                <div>
+                  <div class="activity-text">${a.description}</div>
+                  <div class="activity-time">${timeAgo(a.created_at)}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+    }
+
+    function startLiveDashboard() {
+      if (dashboardInterval) return;
+      dashboardInterval = setInterval(() => {
+        if (!document.getElementById('page-dashboard')?.classList.contains('hidden')) {
+          // Update clock every second
+          document.getElementById('dashboard-live-time').textContent = getCurrentTimeStr();
+          // Update schedule highlighting every 30 seconds
+          loadDashboardSchedule();
+        }
+      }, 1000);
+    }
+
+    async function loadDashboardSchedule() {
+      const { data } = await supabaseClient.from('schedules').select('*, students(name, instrument)').eq('status', 'active');
+      const schedules = data || [];
+      const todayDay = getDayOfWeek();
+      const todaySchedules = schedules.filter(s => s.day_of_week === todayDay).sort((a, b) => timeToMinutes(a.start_time) - timeToMinutes(b.start_time));
+      const now = new Date();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+      const timelineList = document.getElementById('schedule-timeline-list');
+      if (!timelineList || todaySchedules.length === 0) return;
+
+      timelineList.innerHTML = todaySchedules.map(s => {
+        const startMin = timeToMinutes(s.start_time);
+        const endMin = timeToMinutes(s.end_time);
+        const isActive = nowMinutes >= startMin && nowMinutes < endMin;
+        const isPast = nowMinutes >= endMin;
+        return `
+          <div class="timeline-lesson ${isActive ? 'active' : ''} ${isPast ? 'past' : ''}">
+            ${isActive ? '<div class="lesson-pulse"></div>' : '<div style="width:10px"></div>'}
+            <span class="lesson-time">${formatTime12h(s.start_time)}</span>
+            <span class="lesson-name">${s.students?.name || 'Unknown'} <span style="color:var(--text-muted)">(${s.students?.instrument || ''})</span></span>
+            ${s.room ? `<span class="lesson-room">${s.room}</span>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ============================================
+    // SCHEDULE CRUD
+    // ============================================
+    async function loadSchedule() {
+      const { data, error } = await supabaseClient
+        .from('schedules')
+        .select('*, students(name, instrument)')
+        .order('day_of_week')
+        .order('start_time');
+
+      if (error) { showToast('Failed to load schedule', 'error'); return; }
+
+      const schedules = data || [];
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const dayColors = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#06b6d4'];
+
+      const byDay = Array.from({ length: 7 }, (_, i) => ({
+        day: i, name: days[i], color: dayColors[i], slots: schedules.filter(s => s.day_of_week === i)
+      }));
+
+      const container = document.getElementById('schedule-list');
+      container.innerHTML = byDay.map(d => `
+        <div style="margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <div style="width:12px;height:12px;border-radius:50%;background:${d.color}"></div>
+            <strong style="font-size:14px;">${d.name}</strong>
+            <span style="font-size:12px;color:var(--text-muted);">${d.slots.length} lesson${d.slots.length !== 1 ? 's' : ''}</span>
+          </div>
+          ${d.slots.length === 0 ? '<p class="text-muted" style="font-size:13px;padding-left:22px;">No lessons</p>' :
+            d.slots.map(s => `
+              <div class="schedule-list-item" style="margin-left:22px;">
+                <div style="display:flex;align-items:center;gap:10px;flex:1;">
+                  <div style="font-size:13px;font-weight:500;">${s.students?.name || 'Unknown'}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">${s.students?.instrument || ''}</div>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-right:12px;">
+                  ${formatTime12h(s.start_time)} — ${formatTime12h(s.end_time)}${s.room ? ' · ' + s.room : ''}
+                </div>
+                <button class="btn btn-sm btn-secondary" onclick="editSchedule('${s.id}')" style="margin-right:6px;">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteSchedule('${s.id}')">Del</button>
+              </div>
+            `).join('')
+          }
+        </div>
+      `).join('');
+    }
+
+    async function populateScheduleStudentDropdown(preselectId = null) {
+      const { data: students } = await supabaseClient.from('students').select('id, name, instrument').order('name');
+      const select = document.getElementById('schedule-student');
+      select.innerHTML = '<option value="">— Select a student —</option>' +
+        (students || []).map(s => `<option value="${s.id}">${s.name} ${s.instrument ? '— ' + s.instrument : ''}</option>`).join('');
+      if (preselectId) select.value = preselectId;
+    }
+
+    function openAddSchedule(studentId = null) {
+      document.getElementById('schedule-modal-title').textContent = 'Add Lesson Slot';
+      document.getElementById('schedule-id').value = '';
+      document.getElementById('schedule-day').value = getDayOfWeek();
+      document.getElementById('schedule-start').value = '16:00';
+      document.getElementById('schedule-end').value = '17:00';
+      document.getElementById('schedule-room').value = '';
+      document.getElementById('schedule-status').value = 'active';
+      populateScheduleStudentDropdown(studentId);
+      openModal('schedule-modal');
+    }
+
+    async function editSchedule(id) {
+      const { data, error } = await supabaseClient.from('schedules').select('*, students(name)').eq('id', id).single();
+      if (error || !data) { showToast('Schedule not found', 'error'); return; }
+
+      document.getElementById('schedule-modal-title').textContent = 'Edit Lesson Slot';
+      document.getElementById('schedule-id').value = data.id;
+      document.getElementById('schedule-day').value = data.day_of_week;
+      document.getElementById('schedule-start').value = data.start_time;
+      document.getElementById('schedule-end').value = data.end_time;
+      document.getElementById('schedule-room').value = data.room || '';
+      document.getElementById('schedule-status').value = data.status || 'active';
+      await populateScheduleStudentDropdown(data.student_id);
+      openModal('schedule-modal');
+    }
+
+    async function saveSchedule() {
+      const id = document.getElementById('schedule-id').value;
+      const studentId = document.getElementById('schedule-student').value;
+      if (!studentId) { showToast('Please select a student', 'error'); return; }
+
+      const schedule = {
+        student_id: studentId,
+        day_of_week: parseInt(document.getElementById('schedule-day').value),
+        start_time: document.getElementById('schedule-start').value,
+        end_time: document.getElementById('schedule-end').value,
+        room: document.getElementById('schedule-room').value || null,
+        status: document.getElementById('schedule-status').value,
+      };
+
+      showLoading();
+      let error;
+      if (id) {
+        const { error: err } = await supabaseClient.from('schedules').update(schedule).eq('id', id);
+        error = err;
+      } else {
+        const { error: err } = await supabaseClient.from('schedules').insert(schedule);
+        error = err;
+      }
+      hideLoading();
+
+      if (error) { showToast('Failed to save schedule: ' + error.message, 'error'); return; }
+      showToast('Schedule saved successfully');
+      closeModal('schedule-modal');
+      loadSchedule();
+    }
+
+    async function deleteSchedule(id) {
+      if (!confirm('Delete this lesson slot?')) return;
+      showLoading();
+      const { error } = await supabaseClient.from('schedules').delete().eq('id', id);
+      hideLoading();
+      if (error) { showToast('Failed to delete schedule', 'error'); return; }
+      showToast('Schedule deleted');
+      loadSchedule();
+    }
+
+    // ============================================
+    // ATTENDANCE
+    // ============================================
+    async function loadAttendance() {
+      showLoading();
+      const [{ data: records }, { data: teachers }] = await Promise.all([
+        supabaseClient.from('attendance').select('*, students(name, instrument, teacher_id), profiles(full_name)').order('attendance_date', { ascending: false }).limit(50),
+        supabaseClient.from('profiles').select('id, full_name').order('full_name'),
+      ]);
+      hideLoading();
+
+      const container = document.getElementById('attendance-list');
+      if (!records || records.length === 0) {
+        container.innerHTML = '<p class="text-muted" style="padding:12px;">No attendance records yet.</p>';
+        return;
+      }
+
+      const statusBadge = s => {
+        const cls = s === 'present' ? 'green' : s === 'absent' ? 'red' : s === 'late' ? 'yellow' : 'gray';
+        return `<span class="badge badge-${cls}">${s}</span>`;
+      };
+
+      const teacherFilter = document.getElementById('attendance-teacher-filter').value;
+      const filtered = teacherFilter ? records.filter(r => r.students?.teacher_id === teacherFilter) : records;
+
+      container.innerHTML = `
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Teacher</th><th>Student</th><th>Status</th><th>Notes</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              ${filtered.map(r => `
+                <tr>
+                  <td>${formatDate(r.attendance_date)}</td>
+                  <td>${r.profiles?.full_name || '—'}</td>
+                  <td>${r.students?.name || 'Unknown'}</td>
+                  <td>${statusBadge(r.status)}</td>
+                  <td style="font-size:12px;color:var(--text-muted);">${r.notes || '—'}</td>
+                  <td>
+                    <button class="btn btn-sm btn-secondary" onclick="editAttendance('${r.id}')">Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteAttendance('${r.id}')">Del</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function populateTeacherFilterDropdown() {
+      const { data: teachers } = await supabaseClient.from('profiles').select('id, full_name').order('full_name');
+      const select = document.getElementById('attendance-teacher-filter');
+      select.innerHTML = '<option value="">— All Teachers —</option>' +
+        (teachers || []).map(t => `<option value="${t.id}">${t.full_name}</option>`).join('');
+      select.onchange = () => loadAttendance();
+    }
+
+    async function populateAttendanceTeacherDropdown(preselectId = null) {
+      const { data: teachers } = await supabaseClient.from('profiles').select('id, full_name').order('full_name');
+      const select = document.getElementById('attendance-teacher');
+      select.innerHTML = '<option value="">— Select a teacher —</option>' +
+        (teachers || []).map(t => `<option value="${t.id}">${t.full_name}</option>`).join('');
+      if (preselectId) select.value = preselectId;
+      select.onchange = () => populateAttendanceStudentDropdownByTeacher();
+    }
+
+    async function populateAttendanceStudentDropdownByTeacher(preselectId = null) {
+      const teacherId = document.getElementById('attendance-teacher').value;
+      const select = document.getElementById('attendance-student');
+      if (!teacherId) {
+        select.innerHTML = '<option value="">— Select a teacher first —</option>';
+        return;
+      }
+      const { data: students } = await supabaseClient.from('students').select('id, name, instrument').eq('teacher_id', teacherId).order('name');
+      select.innerHTML = '<option value="">— Select a student —</option>' +
+        (students || []).map(s => `<option value="${s.id}">${s.name} ${s.instrument ? '— ' + s.instrument : ''}</option>`).join('');
+      if (preselectId) select.value = preselectId;
+    }
+
+    function openAddAttendance(studentId = null) {
+      document.getElementById('attendance-modal-title').textContent = 'Mark Attendance';
+      document.getElementById('attendance-id').value = '';
+      document.getElementById('attendance-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('attendance-notes').value = '';
+      document.querySelectorAll('input[name="attendance-status"]').forEach(r => r.checked = false);
+      document.getElementById('attendance-student').innerHTML = '<option value="">— Select a teacher first —</option>';
+      populateAttendanceTeacherDropdown();
+      openModal('attendance-modal');
+    }
+
+    async function editAttendance(id) {
+      const { data, error } = await supabaseClient.from('attendance').select('*, students(teacher_id)').eq('id', id).single();
+      if (error || !data) { showToast('Record not found', 'error'); return; }
+      document.getElementById('attendance-modal-title').textContent = 'Edit Attendance';
+      document.getElementById('attendance-id').value = data.id;
+      document.getElementById('attendance-date').value = data.attendance_date;
+      document.getElementById('attendance-notes').value = data.notes || '';
+      document.querySelectorAll(`input[name="attendance-status"][value="${data.status}"]`).forEach(r => r.checked = true);
+      await populateAttendanceTeacherDropdown(data.students?.teacher_id);
+      await populateAttendanceStudentDropdownByTeacher(data.student_id);
+      openModal('attendance-modal');
+    }
+
+    async function saveAttendance() {
+      const id = document.getElementById('attendance-id').value;
+      const studentId = document.getElementById('attendance-student').value;
+      const date = document.getElementById('attendance-date').value;
+      const statusEl = document.querySelector('input[name="attendance-status"]:checked');
+      if (!studentId || !date || !statusEl) { showToast('Please fill all required fields', 'error'); return; }
+
+      const record = {
+        student_id: studentId,
+        attendance_date: date,
+        status: statusEl.value,
+        notes: document.getElementById('attendance-notes').value || null,
+      };
+
+      showLoading();
+      let error;
+      if (id) {
+        const { error: err } = await supabaseClient.from('attendance').update(record).eq('id', id);
+        error = err;
+      } else {
+        const { error: err } = await supabaseClient.from('attendance').upsert(record, { onConflict: 'student_id,date' });
+        error = err;
+      }
+      hideLoading();
+      if (error) { showToast('Failed to save: ' + error.message, 'error'); return; }
+      showToast('Attendance saved');
+      closeModal('attendance-modal');
+      loadAttendance();
+    }
+
+    async function deleteAttendance(id) {
+      if (!confirm('Delete this record?')) return;
+      showLoading();
+      await supabaseClient.from('attendance').delete().eq('id', id);
+      hideLoading();
+      showToast('Record deleted');
+      loadAttendance();
+    }
+
+    // ============================================
+    // CSV IMPORT
+    // ============================================
+    let parsedCSVData = [];
+
+    function openCSVImport() {
+      parsedCSVData = [];
+      document.getElementById('csv-file-input').value = '';
+      document.getElementById('csv-preview-container').classList.add('hidden');
+      document.getElementById('csv-error').textContent = '';
+      document.getElementById('confirm-csv-import-btn').disabled = true;
+      document.getElementById('confirm-csv-import-btn').textContent = 'Import 0 Students';
+      openModal('csv-import-modal');
+    }
+
+    function parseCSV(text) {
+      const lines = text.trim().split('\n');
+      if (lines.length < 2) throw new Error('CSV must have a header row and at least one data row');
+      const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/\r$/, ''));
+      const required = ['name'];
+      for (const r of required) {
+        if (!headers.includes(r)) throw new Error(`CSV must have a "${r}" column`);
+      }
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const vals = lines[i].split(',').map(v => v.trim().replace(/\r$/, ''));
+        if (!vals[0]) continue;
+        rows.push({
+          name: vals[headers.indexOf('name')] || '',
+          email: vals[headers.indexOf('email')] || '',
+          phone: vals[headers.indexOf('phone')] || '',
+          parent_name: vals[headers.indexOf('parent_name')] || '',
+          parent_phone: vals[headers.indexOf('parent_phone')] || '',
+          grade_level: parseInt(vals[headers.indexOf('grade_level')]) || 1,
+          instrument: vals[headers.indexOf('instrument')] || 'Piano',
+        });
+      }
+      return rows;
+    }
+
+    document.getElementById('csv-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      try {
+        parsedCSVData = parseCSV(text);
+        const previewBody = document.getElementById('csv-preview-body');
+        previewBody.innerHTML = parsedCSVData.slice(0, 20).map(r => `
+          <tr>
+            <td>${r.name}</td>
+            <td>${r.email || '—'}</td>
+            <td>${r.grade_level}</td>
+            <td>${r.instrument}</td>
+          </tr>
+        `).join('');
+        if (parsedCSVData.length > 20) {
+          previewBody.innerHTML += `<tr><td colspan="4" class="text-muted" style="text-align:center;">...and ${parsedCSVData.length - 20} more</td></tr>`;
+        }
+        document.getElementById('csv-preview-count').textContent = parsedCSVData.length;
+        document.getElementById('csv-preview-container').classList.remove('hidden');
+        document.getElementById('csv-error').textContent = '';
+        document.getElementById('confirm-csv-import-btn').disabled = parsedCSVData.length === 0;
+        document.getElementById('confirm-csv-import-btn').textContent = `Import ${parsedCSVData.length} Student${parsedCSVData.length !== 1 ? 's' : ''}`;
+      } catch (err) {
+        document.getElementById('csv-error').textContent = err.message;
+        document.getElementById('csv-preview-container').classList.add('hidden');
+        document.getElementById('confirm-csv-import-btn').disabled = true;
+      }
+    });
+
+    document.getElementById('confirm-csv-import-btn').addEventListener('click', async () => {
+      if (parsedCSVData.length === 0) return;
+      showLoading();
+      const students = parsedCSVData.map(r => ({
+        name: r.name,
+        email: r.email || null,
+        phone: r.phone || null,
+        parent_name: r.parent_name || null,
+        parent_phone: r.parent_phone || null,
+        grade_level: r.grade_level,
+        instrument: r.instrument,
+        status: 'active',
+      }));
+      const { error } = await supabaseClient.from('students').insert(students);
+      hideLoading();
+      if (error) { showToast('Failed to import: ' + error.message, 'error'); return; }
+      showToast(`${students.length} students imported successfully`);
+      closeModal('csv-import-modal');
+      loadStudents();
+    });
+
+    document.getElementById('download-csv-template').addEventListener('click', (e) => {
+      e.preventDefault();
+      const csv = 'name,email,phone,parent_name,parent_phone,grade_level,instrument\nJohn Smith,john@email.com,555-0100,Jane Smith,555-0101,3,Piano\nMaria Garcia,,,Carlos Garcia,,4,Guitar';
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'student_import_template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // ============================================
+    // PDF EXPORT
+    // ============================================
+    function exportStudentPDF(student, observations, reports) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4', margin: 20 });
+      const pageW = 210;
+      const pageH = 297;
+      const contentW = pageW - 40;
+
+      // Header bar
+      doc.setFillColor(37, 99, 235);
+      doc.rect(0, 0, pageW, 35, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(18);
+      doc.setFont('helvetica', 'bold');
+      doc.text("Eli's Learning", pageW / 2, 14, { align: 'center' });
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Music School Management', pageW / 2, 22, { align: 'center' });
+      doc.setFontSize(9);
+      doc.text(`Student Profile — Generated ${formatDate(new Date())}`, pageW / 2, 29, { align: 'center' });
+
+      let y = 48;
+
+      // Student info box
+      doc.setFillColor(245, 245, 245);
+      doc.rect(20, y, contentW, 30, 'F');
+      doc.setDrawColor(200, 200, 200);
+      doc.rect(20, y, contentW, 30, 'S');
+
+      doc.setTextColor(30, 30, 30);
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text(student.name, 25, y + 10);
+
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(100, 100, 100);
+      const infoLine = `Grade ${student.grade_level} · ${student.instrument} · Status: ${student.status}`;
+      doc.text(infoLine, 25, y + 18);
+
+      if (student.parent_name) {
+        doc.text(`Parent/Guardian: ${student.parent_name}`, 25, y + 25);
+      }
+
+      y += 42;
+
+      // Recent Observations
+      if (observations && observations.length > 0) {
+        doc.setTextColor(37, 99, 235);
+        doc.setFontSize(12);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Recent Observations', 20, y);
+        y += 8;
+
+        doc.setDrawColor(37, 99, 235);
+        doc.setLineWidth(0.5);
+        doc.line(20, y, 190, y);
+        y += 6;
+
+        doc.setTextColor(50, 50, 50);
+        doc.setFontSize(10);
+        observations.forEach(o => {
+          if (y > pageH - 40) { doc.addPage(); y = 20; }
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(30, 30, 30);
+          doc.text(`${formatDate(o.observation_date)} — ${o.title}`, 20, y);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(80, 80, 80);
+          const lines = doc.splitTextToSize(o.content, contentW - 5);
+          doc.text(lines.slice(0, 2).join('\n'), 20, y + 5);
+          y += 14;
+        });
+      }
+
+      y += 6;
+
+      // Recent Reports
+      if (reports && reports.length > 0) {
+        doc.setTextColor(37, 99, 235);
+        doc.setFontSize(12);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Recent Progress Reports', 20, y);
+        y += 8;
+
+        doc.setDrawColor(37, 99, 235);
+        doc.line(20, y, 190, y);
+        y += 6;
+
+        reports.forEach(r => {
+          if (y > pageH - 30) { doc.addPage(); y = 20; }
+          doc.setFillColor(240, 248, 255);
+          doc.rect(20, y - 4, contentW, 16, 'F');
+          doc.setTextColor(30, 30, 30);
+          doc.setFontSize(10);
+          doc.setFont('helvetica', 'bold');
+          doc.text(`${formatDate(r.created_at)}`, 25, y + 3);
+          const toneColor = r.tone === 'good' ? [34, 197, 94] : r.tone === 'average' ? [245, 158, 11] : [239, 68, 68];
+          doc.setTextColor(...toneColor);
+          doc.text(r.tone.replace('_', ' ').toUpperCase(), 25, y + 9);
+          doc.setFont('helvetica', 'normal');
+          y += 22;
+        });
+      }
+
+      // Footer
+      doc.setFillColor(240, 240, 240);
+      doc.rect(0, pageH - 15, pageW, 15, 'F');
+      doc.setTextColor(150, 150, 150);
+      doc.setFontSize(8);
+      doc.text("Eli's Learning Music School", 20, pageH - 6);
+      doc.text('Generated by AI-Powered School Management', 190, pageH - 6, { align: 'right' });
+
+      doc.save(`student_profile_${student.name.replace(/\s+/g, '_')}.pdf`);
+    }
+
+    function exportReportPDF(report) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4', margin: 20 });
+      const pageW = 210;
+      const contentW = pageW - 40;
+
+      // Header bar
+      doc.setFillColor(37, 99, 235);
+      doc.rect(0, 0, pageW, 35, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(18);
+      doc.setFont('helvetica', 'bold');
+      doc.text("Eli's Learning", pageW / 2, 14, { align: 'center' });
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Music Progress Report', pageW / 2, 22, { align: 'center' });
+      doc.setFontSize(9);
+      doc.text(formatDate(new Date()), pageW / 2, 29, { align: 'center' });
+
+      let y = 48;
+
+      // Report title
+      doc.setTextColor(30, 30, 30);
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text(report.students?.name || 'Student Report', 20, y);
+      y += 8;
+
+      const toneColor = report.tone === 'good' ? [34, 197, 94] : report.tone === 'average' ? [245, 158, 11] : [239, 68, 68];
+      doc.setTextColor(...toneColor);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Tone: ${report.tone.replace('_', ' ')}`, 20, y);
+      y += 10;
+
+      doc.setDrawColor(200, 200, 200);
+      doc.line(20, y, 190, y);
+      y += 10;
+
+      // Report content
+      doc.setTextColor(50, 50, 50);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      const paragraphs = (report.content || '').split('\n').filter(p => p.trim());
+      paragraphs.forEach(p => {
+        if (y > 270) { doc.addPage(); y = 20; }
+        const lines = doc.splitTextToSize(p.trim(), contentW);
+        doc.text(lines, 20, y);
+        y += 8 * lines.length;
+      });
+
+      // Signature
+      y += 15;
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'italic');
+      doc.setTextColor(100, 100, 100);
+      doc.text("— Eli's Learning Music School", 190, y, { align: 'right' });
+      y += 6;
+      doc.text(`Date: ${formatDate(report.created_at || new Date())}`, 190, y, { align: 'right' });
+
+      doc.save(`progress_report_${(report.students?.name || 'student').replace(/\s+/g, '_')}.pdf`);
+    }
+
+    // ============================================
+    // NAVIGATION UPDATE
+    // ============================================
+    const _navigateTo = navigateTo;
+    navigateTo = function(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`page-${page}`)?.classList.remove('hidden');
+      document.querySelector(`.nav-item[data-page="${page}"]`)?.classList.add('active');
+
+      if (page === 'dashboard') { loadDashboard(); startLiveDashboard(); }
+      if (page === 'students') loadStudents();
+      if (page === 'inventory') loadInventory();
+      if (page === 'reports') loadReports();
+      if (page === 'observations') loadObservations();
+      if (page === 'attendance') { loadAttendance(); populateTeacherFilterDropdown(); }
+      if (page === 'schedule') loadSchedule();
+      if (page === 'dropout') loadDropoutRisk();
+      if (page === 'makeup') loadMakeUp();
+      if (page === 'trinity') loadTrinity();
+      if (page === 'waitinglist') loadWaitingList();
+    };
+
+    // ============================================
+    // EVENT LISTENERS UPDATE
+    // ============================================
+    document.getElementById('import-csv-btn').addEventListener('click', openCSVImport);
+    document.getElementById('add-schedule-btn').addEventListener('click', () => openAddSchedule());
+    document.getElementById('save-schedule-btn').addEventListener('click', saveSchedule);
+    document.getElementById('add-attendance-btn').addEventListener('click', () => openAddAttendance());
+    document.getElementById('save-attendance-btn').addEventListener('click', saveAttendance);
+
+    document.getElementById('add-trinity-btn').addEventListener('click', openAddTrinity);
+    document.getElementById('save-trinity-btn').addEventListener('click', saveTrinity);
+
+    document.getElementById('add-waitlist-btn').addEventListener('click', openAddWaitlist);
+    document.getElementById('save-waitlist-btn').addEventListener('click', saveWaitlist);
+
+    document.getElementById('save-handover-btn').addEventListener('click', saveHandover);
+    document.getElementById('save-comms-btn').addEventListener('click', saveComms);
+
+    // Profile tab switching
+    document.querySelectorAll('[data-profile-tab]').forEach(tab => {
+      tab.addEventListener('click', async () => {
+        const tabName = tab.dataset.profileTab;
+        document.querySelectorAll('[data-profile-tab]').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('profile-content').classList.toggle('hidden', tabName !== 'overview');
+        document.getElementById('profile-handover-content').classList.toggle('hidden', tabName !== 'handover');
+        document.getElementById('profile-trinity-content').classList.toggle('hidden', tabName !== 'trinity');
+        document.getElementById('profile-comms-content').classList.toggle('hidden', tabName !== 'comms');
+
+        // Load tab content when switching
+        const studentId = document.getElementById('profile-modal').dataset.studentId;
+        if (studentId) {
+          if (tabName === 'handover') loadProfileHandover(studentId);
+          else if (tabName === 'trinity') loadProfileTrinity(studentId);
+          else if (tabName === 'comms') loadProfileComms(studentId);
+        }
+      });
+    });
+
+    document.getElementById('profile-export-pdf-btn').addEventListener('click', async () => {
+      const nameEl = document.getElementById('profile-student-name');
+      if (!nameEl) return;
+      const studentId = document.getElementById('profile-modal').dataset.studentId;
+      if (!studentId) return;
+      showLoading();
+      const [{ data: student }, observationsRes, reportsRes] = await Promise.all([
+        supabaseClient.from('students').select('*').eq('id', studentId).single(),
+        supabaseClient.from('observations').select('*').eq('student_id', studentId).order('observation_date', { ascending: false }).limit(5),
+        supabaseClient.from('reports').select('*').eq('student_id', studentId).order('created_at', { ascending: false }).limit(5),
+      ]);
+      hideLoading();
+      if (student) exportStudentPDF(student, observationsRes.data || [], reportsRes.data || []);
+    });
+
+    // Store student ID on profile modal for PDF export
+    const _viewStudentProfile = viewStudentProfile;
+    viewStudentProfile = async function(id) {
+      await _viewStudentProfile(id);
+      document.getElementById('profile-modal').dataset.studentId = id;
+    };
+
+    // ============================================
+    // PROFILE TAB FUNCTIONS
+    // ============================================
+    async function loadProfileHandover(studentId) {
+      const { data } = await supabaseClient.from('handover_notes')
+        .select('*, profiles(full_name)')
+        .eq('student_id', studentId)
+        .single();
+      const content = document.getElementById('profile-handover-content');
+      if (data) {
+        content.innerHTML = `
+          <div style="margin-bottom: 16px; padding: 12px; background: var(--bg-tertiary); border-radius: 8px;">
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+              Last updated ${formatDate(data.updated_at)} by ${data.profiles?.full_name || 'Unknown'}
+            </div>
+            <div style="font-size: 14px; line-height: 1.6;">${data.content}</div>
+          </div>
+          <button class="btn btn-primary" onclick="openEditHandover('${studentId}')">Edit Note</button>
+        `;
+      } else {
+        content.innerHTML = `
+          <p class="text-muted" style="margin-bottom: 16px;">No handover note yet.</p>
+          <button class="btn btn-primary" onclick="openAddHandover('${studentId}')">Add Handover Note</button>
+        `;
+      }
+    }
+
+    async function loadProfileTrinity(studentId) {
+      const { data } = await supabaseClient.from('trinity_exam_records')
+        .select('*')
+        .eq('student_id', studentId)
+        .order('exam_date', { ascending: false });
+      const content = document.getElementById('profile-trinity-content');
+      content.innerHTML = data && data.length > 0 ? `
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          ${data.map(r => `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--bg-tertiary); border-radius: 8px;">
+              <div>
+                <div style="font-weight: 500;">Grade ${r.grade_level}</div>
+                <div style="font-size: 12px; color: var(--text-muted);">${formatDate(r.exam_date)}</div>
+              </div>
+              <span class="badge badge-${r.result === 'distinction' ? 'green' : r.result === 'merit' ? 'blue' : r.result === 'passed' ? 'gray' : 'red'}">${r.result}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : '<p class="text-muted">No Trinity exam records yet.</p>';
+    }
+
+    async function loadProfileComms(studentId) {
+      const { data } = await supabaseClient.from('parent_communications')
+        .select('*, profiles(full_name)')
+        .eq('student_id', studentId)
+        .order('created_at', { ascending: false });
+      const content = document.getElementById('profile-comms-content');
+      const channelIcon = { WhatsApp: '💬', call: '📞', email: '✉️', 'in-person': '👤' };
+      content.innerHTML = data && data.length > 0 ? `
+        <div class="timeline">
+          ${data.map(c => `
+            <div class="timeline-item">
+              <div class="timeline-date">${formatDate(c.created_at)} — ${channelIcon[c.channel] || '📌'} ${c.channel}</div>
+              <div class="timeline-title">${c.subject}</div>
+              <div class="timeline-content">${c.content || 'No details recorded'}</div>
+              ${c.profiles?.full_name ? `<div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">By ${c.profiles.full_name}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-secondary" style="margin-top: 16px;" onclick="openAddComms('${studentId}')">+ Log Communication</button>
+      ` : `
+        <p class="text-muted" style="margin-bottom: 16px;">No communications logged yet.</p>
+        <button class="btn btn-primary" onclick="openAddComms('${studentId}')">Log First Communication</button>
+      `;
+    }
+
+    function openAddHandover(studentId) {
+      document.getElementById('handover-student-id').value = studentId;
+      document.getElementById('handover-id').value = '';
+      document.getElementById('handover-content').value = '';
+      openModal('handover-modal');
+    }
+
+    async function openEditHandover(studentId) {
+      const { data } = await supabaseClient.from('handover_notes').select('*').eq('student_id', studentId).single();
+      if (data) {
+        document.getElementById('handover-id').value = data.id;
+        document.getElementById('handover-student-id').value = studentId;
+        document.getElementById('handover-content').value = data.content;
+        openModal('handover-modal');
+      }
+    }
+
+    async function saveHandover() {
+      const studentId = document.getElementById('handover-student-id').value;
+      const id = document.getElementById('handover-id').value;
+      const content = document.getElementById('handover-content').value;
+      if (!content.trim()) { showToast('Please enter a handover note', 'error'); return; }
+
+      showLoading();
+      let error;
+      if (id) {
+        const { error: err } = await supabaseClient.from('handover_notes').update({ content }).eq('id', id);
+        error = err;
+      } else {
+        const { error: err } = await supabaseClient.from('handover_notes').insert({ student_id: studentId, content, author_teacher_id: currentUser?.id });
+        error = err;
+      }
+      hideLoading();
+      if (error) { showToast('Failed to save: ' + error.message, 'error'); return; }
+      showToast('Handover note saved');
+      closeModal('handover-modal');
+      loadProfileHandover(studentId);
+    }
+
+    function openAddComms(studentId) {
+      document.getElementById('comms-student-id').value = studentId;
+      document.getElementById('comms-channel').value = 'WhatsApp';
+      document.getElementById('comms-subject').value = '';
+      document.getElementById('comms-content').value = '';
+      openModal('comms-modal');
+    }
+
+    async function saveComms() {
+      const studentId = document.getElementById('comms-student-id').value;
+      const channel = document.getElementById('comms-channel').value;
+      const subject = document.getElementById('comms-subject').value;
+      const content = document.getElementById('comms-content').value;
+      if (!subject.trim()) { showToast('Please enter a subject', 'error'); return; }
+
+      showLoading();
+      const { error } = await supabaseClient.from('parent_communications').insert({
+        student_id: studentId,
+        teacher_id: currentUser?.id,
+        channel,
+        subject,
+        content,
+      });
+      hideLoading();
+      if (error) { showToast('Failed to save: ' + error.message, 'error'); return; }
+      showToast('Communication logged');
+      closeModal('comms-modal');
+      loadProfileComms(studentId);
+    }
+
+    // ============================================
+    // TRINITY EXAM CRUD
+    // ============================================
+    function openAddTrinity() {
+      document.getElementById('trinity-modal-title').textContent = 'Record Exam Result';
+      document.getElementById('trinity-id').value = '';
+      document.getElementById('trinity-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('trinity-grade').value = '1';
+      document.querySelectorAll('input[name="trinity-result"]').forEach(r => r.checked = false);
+      populateStudentSelect('trinity-student', window._cachedStudents || []);
+      openModal('trinity-modal');
+    }
+
+    async function saveTrinity() {
+      const id = document.getElementById('trinity-id').value;
+      const studentId = document.getElementById('trinity-student').value;
+      const examDate = document.getElementById('trinity-date').value;
+      const gradeLevel = parseInt(document.getElementById('trinity-grade').value);
+      const resultEl = document.querySelector('input[name="trinity-result"]:checked');
+      if (!studentId || !examDate || !resultEl) { showToast('Please fill all required fields', 'error'); return; }
+
+      showLoading();
+      let error;
+      if (id) {
+        const { error: err } = await supabaseClient.from('trinity_exam_records').update({ exam_date: examDate, grade_level: gradeLevel, result: resultEl.value }).eq('id', id);
+        error = err;
+      } else {
+        const { error: err } = await supabaseClient.from('trinity_exam_records').insert({
+          student_id: studentId,
+          entered_by: currentUser?.id,
+          exam_date: examDate,
+          grade_level: gradeLevel,
+          result: resultEl.value,
+        });
+        error = err;
+      }
+      hideLoading();
+      if (error) { showToast('Failed to save: ' + error.message, 'error'); return; }
+      showToast('Exam result saved');
+      closeModal('trinity-modal');
+      loadTrinity();
+    }
+
+    async function loadTrinity() {
+      const { data: records } = await supabaseClient.from('trinity_exam_records')
+        .select('*, students(name)')
+        .order('exam_date', { ascending: false });
+
+      const statsDiv = document.getElementById('trinity-stats');
+      const tableBody = document.getElementById('trinity-table-body');
+      const byGradeDiv = document.getElementById('trinity-by-grade');
+
+      if (!records || records.length === 0) {
+        statsDiv.innerHTML = `
+          <div class="stat-card"><div class="stat-label">Total Entries</div><div class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Pass Rate</div><div class="stat-value">—</div></div>
+          <div class="stat-card"><div class="stat-label">Distinction Rate</div><div class="stat-value">—</div></div>
+          <div class="stat-card"><div class="stat-label">Merit Rate</div><div class="stat-value">—</div></div>
+        `;
+        tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:40px;">No exam records yet</td></tr>';
+        byGradeDiv.innerHTML = '<p class="text-muted">No data yet</p>';
+        return;
+      }
+
+      const total = records.length;
+      const passed = records.filter(r => r.result !== 'fail').length;
+      const distinction = records.filter(r => r.result === 'distinction').length;
+      const merit = records.filter(r => r.result === 'merit').length;
+
+      statsDiv.innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total Entries</div><div class="stat-value">${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Pass Rate</div><div class="stat-value">${Math.round(passed/total*100)}%</div></div>
+        <div class="stat-card"><div class="stat-label">Distinction Rate</div><div class="stat-value">${Math.round(distinction/total*100)}%</div></div>
+        <div class="stat-card"><div class="stat-label">Merit Rate</div><div class="stat-value">${Math.round(merit/total*100)}%</div></div>
+      `;
+
+      tableBody.innerHTML = records.map(r => `
+        <tr>
+          <td>${formatDate(r.exam_date)}</td>
+          <td>${r.students?.name || 'Unknown'}</td>
+          <td>Grade ${r.grade_level}</td>
+          <td><span class="badge badge-${r.result === 'distinction' ? 'green' : r.result === 'merit' ? 'blue' : r.result === 'passed' ? 'gray' : 'red'}">${r.result}</span></td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteTrinity('${r.id}')">Del</button></td>
+        </tr>
+      `).join('');
+
+      // By grade breakdown
+      const byGrade = {};
+      records.forEach(r => {
+        if (!byGrade[r.grade_level]) byGrade[r.grade_level] = { total: 0, passed: 0, distinction: 0, merit: 0 };
+        byGrade[r.grade_level].total++;
+        if (r.result !== 'fail') byGrade[r.grade_level].passed++;
+        if (r.result === 'distinction') byGrade[r.grade_level].distinction++;
+        if (r.result === 'merit') byGrade[r.grade_level].merit++;
+      });
+
+      byGradeDiv.innerHTML = Object.keys(byGrade).sort((a,b) => a-b).map(g => {
+        const d = byGrade[g];
+        return `
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-color);">
+            <span>Grade ${g}</span>
+            <div style="display: flex; gap: 16px; font-size: 13px;">
+              <span>Entered: <strong>${d.total}</strong></span>
+              <span>Pass: <strong>${Math.round(d.passed/d.total*100)}%</strong></span>
+              <span>Distinction: <strong>${Math.round(d.distinction/d.total*100)}%</strong></span>
+              <span>Merit: <strong>${Math.round(d.merit/d.total*100)}%</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="text-muted">No data yet</p>';
+    }
+
+    async function deleteTrinity(id) {
+      if (!confirm('Delete this exam record?')) return;
+      showLoading();
+      await supabaseClient.from('trinity_exam_records').delete().eq('id', id);
+      hideLoading();
+      showToast('Record deleted');
+      loadTrinity();
+    }
+
+    // ============================================
+    // WAITING LIST CRUD
+    // ============================================
+    function openAddWaitlist() {
+      document.getElementById('waitlist-modal-title').textContent = 'Add Lead';
+      document.getElementById('waitlist-id').value = '';
+      document.getElementById('waitlist-parent').value = '';
+      document.getElementById('waitlist-student').value = '';
+      document.getElementById('waitlist-instrument').value = 'Piano';
+      document.getElementById('waitlist-followup').value = '';
+      document.getElementById('waitlist-phone').value = '';
+      document.getElementById('waitlist-email').value = '';
+      document.getElementById('waitlist-status').value = 'waiting';
+      document.getElementById('waitlist-notes').value = '';
+      openModal('waitlist-modal');
+    }
+
+    async function saveWaitlist() {
+      const id = document.getElementById('waitlist-id').value;
+      const parentName = document.getElementById('waitlist-parent').value;
+      if (!parentName.trim()) { showToast('Parent name is required', 'error'); return; }
+
+      const record = {
+        parent_name: parentName,
+        student_name: document.getElementById('waitlist-student').value || null,
+        instrument: document.getElementById('waitlist-instrument').value,
+        phone: document.getElementById('waitlist-phone').value || null,
+        email: document.getElementById('waitlist-email').value || null,
+        follow_up_date: document.getElementById('waitlist-followup').value || null,
+        status: document.getElementById('waitlist-status').value,
+        notes: document.getElementById('waitlist-notes').value || null,
+      };
+
+      showLoading();
+      let error;
+      if (id) {
+        const { error: err } = await supabaseClient.from('waiting_list').update(record).eq('id', id);
+        error = err;
+      } else {
+        const { error: err } = await supabaseClient.from('waiting_list').insert(record);
+        error = err;
+      }
+      hideLoading();
+      if (error) { showToast('Failed to save: ' + error.message, 'error'); return; }
+      showToast('Lead saved');
+      closeModal('waitlist-modal');
+      loadWaitingList();
+    }
+
+    async function loadWaitingList() {
+      const { data } = await supabaseClient.from('waiting_list').select('*').order('enquiry_date', { ascending: false });
+      const tbody = document.getElementById('waitlist-table-body');
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:40px;">No leads yet</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map(w => `
+        <tr>
+          <td><strong>${w.parent_name}</strong></td>
+          <td>${w.student_name || '—'}</td>
+          <td>${w.instrument}</td>
+          <td>${formatDate(w.enquiry_date)}</td>
+          <td>${w.follow_up_date ? formatDate(w.follow_up_date) : '—'}</td>
+          <td><span class="badge badge-${w.status === 'converted' ? 'green' : w.status === 'expired' ? 'gray' : 'yellow'}">${w.status}</span></td>
+          <td>
+            <button class="btn btn-sm btn-secondary" onclick="editWaitlist('${w.id}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteWaitlist('${w.id}')">Del</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function editWaitlist(id) {
+      const { data } = await supabaseClient.from('waiting_list').select('*').eq('id', id).single();
+      if (!data) return;
+      document.getElementById('waitlist-modal-title').textContent = 'Edit Lead';
+      document.getElementById('waitlist-id').value = data.id;
+      document.getElementById('waitlist-parent').value = data.parent_name;
+      document.getElementById('waitlist-student').value = data.student_name || '';
+      document.getElementById('waitlist-instrument').value = data.instrument || 'Piano';
+      document.getElementById('waitlist-followup').value = data.follow_up_date || '';
+      document.getElementById('waitlist-phone').value = data.phone || '';
+      document.getElementById('waitlist-email').value = data.email || '';
+      document.getElementById('waitlist-status').value = data.status || 'waiting';
+      document.getElementById('waitlist-notes').value = data.notes || '';
+      openModal('waitlist-modal');
+    }
+
+    async function deleteWaitlist(id) {
+      if (!confirm('Delete this lead?')) return;
+      showLoading();
+      await supabaseClient.from('waiting_list').delete().eq('id', id);
+      hideLoading();
+      showToast('Lead deleted');
+      loadWaitingList();
+    }
+
+    // ============================================
+    // MAKE-UP TRACKING
+    // ============================================
+    async function loadMakeUp() {
+      const { data: makeups } = await supabaseClient.from('make_up_tracking')
+        .select('*, students(name), attendance(attendance_date)')
+        .order('created_at', { ascending: false });
+
+      const tbody = document.getElementById('makeup-table-body');
+      if (!makeups || makeups.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:40px;">No make-up records yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = makeups.map(m => `
+        <tr>
+          <td><strong>${m.students?.name || 'Unknown'}</strong></td>
+          <td>${m.attendance?.attendance_date ? formatDate(m.attendance.attendance_date) : '—'}</td>
+          <td><span class="badge badge-${m.status === 'completed' ? 'green' : m.status === 'scheduled' ? 'yellow' : 'red'}">${m.status}</span></td>
+          <td>${m.scheduled_date ? formatDate(m.scheduled_date) : '—'}</td>
+          <td>${m.completed_date ? formatDate(m.completed_date) : '—'}</td>
+          <td>
+            ${m.status === 'owed' ? `<button class="btn btn-sm btn-primary" onclick="scheduleMakeUp('${m.id}')">Schedule</button>` : ''}
+            ${m.status === 'scheduled' ? `<button class="btn btn-sm btn-success" onclick="completeMakeUp('${m.id}')">Complete</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function scheduleMakeUp(id) {
+      const date = prompt('Enter scheduled date (YYYY-MM-DD):');
+      if (!date) return;
+      showLoading();
+      await supabaseClient.from('make_up_tracking').update({ status: 'scheduled', scheduled_date: date }).eq('id', id);
+      hideLoading();
+      showToast('Make-up scheduled');
+      loadMakeUp();
+    }
+
+    async function completeMakeUp(id) {
+      showLoading();
+      await supabaseClient.from('make_up_tracking').update({ status: 'completed', completed_date: new Date().toISOString().split('T')[0] }).eq('id', id);
+      hideLoading();
+      showToast('Make-up completed');
+      loadMakeUp();
+    }
+
+    // ============================================
+    // EARLY WARNING / DROPOUT RISK
+    // ============================================
+    async function loadDropoutRisk() {
+      const [{ data: students }, { data: risks }] = await Promise.all([
+        supabaseClient.from('students').select('*').eq('status', 'active'),
+        supabaseClient.from('dropout_risk_scores').select('*'),
+      ]);
+
+      const statsGrid = document.getElementById('dropout-stats-grid');
+      const listContainer = document.getElementById('dropout-risk-list');
+
+      const riskMap = {};
+      (risks || []).forEach(r => riskMap[r.student_id] = r);
+
+      const high = [], medium = [], low = [];
+      students.forEach(s => {
+        const risk = riskMap[s.id];
+        const score = risk?.score ?? 50;
+        if (score <= 40) high.push({ student: s, risk });
+        else if (score <= 70) medium.push({ student: s, risk });
+        else low.push({ student: s, risk });
+      });
+
+      statsGrid.innerHTML = `
+        <div class="stat-card" style="border-color: var(--danger);">
+          <div class="stat-label">High Risk</div>
+          <div class="stat-value text-danger">${high.length}</div>
+        </div>
+        <div class="stat-card" style="border-color: var(--warning);">
+          <div class="stat-label">Medium Risk</div>
+          <div class="stat-value text-warning">${medium.length}</div>
+        </div>
+        <div class="stat-card" style="border-color: var(--success);">
+          <div class="stat-label">Low Risk</div>
+          <div class="stat-value text-success">${low.length}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Active</div>
+          <div class="stat-value">${students.length}</div>
+        </div>
+      `;
+
+      const filter = document.getElementById('dropout-filter').value;
+      let items = [];
+      if (filter === 'high') items = high;
+      else if (filter === 'medium') items = medium;
+      else if (filter === 'low') items = low;
+      else items = [...high, ...medium, ...low];
+
+      if (items.length === 0) {
+        listContainer.innerHTML = '<p class="text-muted" style="padding:40px;text-align:center;">No students in this category</p>';
+        return;
+      }
+
+      listContainer.innerHTML = `
+        <div class="card">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr><th>Student</th><th>Instrument</th><th>Risk Score</th><th>Attendance</th><th>Observations</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                ${items.map(({ student, risk }) => {
+                  const score = risk?.score ?? 50;
+                  const color = score <= 40 ? 'danger' : score <= 70 ? 'warning' : 'success';
+                  const attScore = risk?.attendance_score ?? 50;
+                  const obsScore = risk?.observation_score ?? 50;
+                  return `
+                    <tr>
+                      <td><strong>${student.name}</strong></td>
+                      <td>${student.instrument}</td>
+                      <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                          <span class="badge badge-${color}">${score}</span>
+                          <div style="flex: 1; height: 6px; background: var(--bg-tertiary); border-radius: 3px; min-width: 80px;">
+                            <div style="width: ${score}%; height: 100%; background: var(--${color === 'danger' ? 'danger' : color === 'warning' ? 'warning' : 'success'}); border-radius: 3px;"></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="badge badge-${attScore <= 40 ? 'danger' : attScore <= 70 ? 'warning' : 'green'}">${attScore}</span>
+                      </td>
+                      <td>
+                        <span class="badge badge-${obsScore <= 40 ? 'danger' : obsScore <= 70 ? 'warning' : 'green'}">${obsScore}</span>
+                      </td>
+                      <td>
+                        <button class="btn btn-sm btn-secondary" onclick="viewStudentProfile('${student.id}')">Profile</button>
+                        <button class="btn btn-sm btn-primary" onclick="recalculateRisk('${student.id}')">Refresh</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function recalculateRisk(studentId) {
+      showLoading();
+      const [{ data: attendanceRecords }, { data: observations }, { data: student }] = await Promise.all([
+        supabaseClient.from('attendance').select('*').eq('student_id', studentId).order('attendance_date', { ascending: false }).limit(10),
+        supabaseClient.from('observations').select('*').eq('student_id', studentId).order('observation_date', { ascending: false }).limit(10),
+        supabaseClient.from('students').select('*').eq('id', studentId).single(),
+      ]);
+
+      // Calculate attendance score (35% weight) - based on recent absence rate
+      const recent = attendanceRecords || [];
+      const absentCount = recent.filter(r => r.status === 'absent').length;
+      const attScore = recent.length > 0 ? Math.max(0, 100 - (absentCount / recent.length * 100)) : 50;
+
+      // Calculate observation score (20% weight) - negative observations
+      const negObs = (observations || []).filter(o => o.flags?.some(f => f.toLowerCase().includes('negative') || f.toLowerCase().includes('needs_attention') || o.category === 'behavior'));
+      const obsScore = Math.max(0, 100 - (negObs.length * 20));
+
+      // Fee score (25%) - placeholder (would need fees table)
+      const feeScore = 70;
+
+      // Trinity score (20%) - placeholder (would need Trinity records)
+      const trinityScore = 70;
+
+      // Combined weighted score
+      const totalScore = Math.round(attScore * 0.35 + feeScore * 0.25 + trinityScore * 0.20 + obsScore * 0.20);
+
+      const lastNegObs = negObs.length > 0 ? negObs[0].observation_date : null;
+      const lastAttDrop = recent.find(r => r.status === 'absent')?.attendance_date || null;
+
+      await supabaseClient.from('dropout_risk_scores').upsert({
+        student_id: studentId,
+        score: totalScore,
+        attendance_score: Math.round(attScore),
+        fee_score: feeScore,
+        trinity_score: trinityScore,
+        observation_score: Math.round(obsScore),
+        last_attendance_drop_date: lastAttDrop,
+        last_negative_observation_date: lastNegObs,
+        calculated_at: new Date().toISOString(),
+      }, { onConflict: 'student_id' });
+
+      hideLoading();
+      showToast('Risk score updated');
+      loadDropoutRisk();
+    }
+
+    // ============================================
+    // INITIALIZE
+    // ============================================
+    checkAuth();
+  </script>
+</body>
+
+</html>
